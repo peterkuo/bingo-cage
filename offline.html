@@ -1,0 +1,4335 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f3efe6">
+  <meta name="description" content="Bingo Cage — an offline dual-mode brass rotary bingo cage and personal 5×5 bingo card with red ink stamps and automatic line detection.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Bingo Cage">
+  <meta property="og:description" content="Offline dual-mode brass rotary bingo cage host and personal 5×5 bingo card with red ink stamps.">
+  <title>Bingo Cage</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f3efe6;
+  --surface: #fbf9f3;
+  --surface-sunk: #e9e3d5;
+  --ink: #252724;
+  --ink-muted: #585b53;
+  --accent: #b8402e;
+  --accent-dark: #912f21;
+  --brass: #9b7837;
+  --brass-light: #d8bc78;
+  --line: #d9d2c2;
+  --radius: 14px;
+  --tap-min: 44px;
+  --col-b: #2b507a;
+  --col-i: #a8382c;
+  --col-n: #8a651d;
+  --col-g: #2d664e;
+  --col-o: #62456c;
+  --top-gap: 40px;
+  font: 100%/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 64px); }
+}
+@media (max-height: 520px) {
+  :root { --top-gap: 20px; }
+}
+@media (min-width: 780px) and (min-height: 600px) {
+  :root { --top-gap: 20px; }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+    max(14px, env(safe-area-inset-right, 0px))
+    max(16px, env(safe-area-inset-bottom, 0px))
+    max(14px, env(safe-area-inset-left, 0px));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--bg);
+}
+
+.crash-banner {
+  width: min(100%, 70rem);
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: #f9e6e2;
+  border: 1px solid #d99b91;
+  color: #6d1f14;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.92rem;
+}
+
+.shell {
+  width: min(100%, 70rem);
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Top bar */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+
+.app-title {
+  font-size: clamp(1.06rem, 2.4vw, 1.32rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.version-line {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.topbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+button,
+select,
+#offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: var(--surface-sunk);
+  color: var(--ink);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  text-decoration: none;
+  transition: background-color 140ms ease, transform 100ms ease, border-color 140ms ease, opacity 140ms ease;
+}
+
+button:hover:not(:disabled),
+select:hover,
+#offline:hover {
+  background: #dfd8c7;
+}
+
+button:active:not(:disabled),
+#offline:active {
+  transform: scale(0.985);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  padding-inline: 10px 8px;
+  font-size: 0.92rem;
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.icon-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.05rem;
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+/* Mode switch */
+.mode-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--surface-sunk);
+  border: 1px solid var(--line);
+  width: min(100%, 28rem);
+  align-self: center;
+}
+
+.mode-tab {
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink-muted);
+  font-weight: 600;
+  font-size: 0.94rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.mode-tab.is-active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 4px rgba(42, 34, 22, 0.1);
+}
+
+/* Shared surface card */
+.card-surface {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px;
+  box-shadow: 0 2px 10px rgba(42, 34, 22, 0.05);
+}
+
+/* Mode 1: Cage layout */
+.cage-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cage-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.cage-visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+#cageCanvas {
+  width: 100%;
+  max-width: 380px;
+  height: 215px;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 42%, #fdfcf8 0%, #f1ecdf 100%);
+  border: 1px solid #e4ddcd;
+}
+
+#cageCanvas:active {
+  cursor: grabbing;
+}
+
+.cage-hint {
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  text-align: center;
+  min-height: 1.2em;
+}
+
+.tray-row {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #f4efe3;
+  border: 1px solid var(--line);
+}
+
+.hero-ball {
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #fffaf0;
+  font-variant-numeric: tabular-nums;
+  box-shadow:
+    inset -6px -8px 14px rgba(0, 0, 0, 0.24),
+    inset 4px 5px 10px rgba(255, 255, 255, 0.35),
+    0 5px 14px rgba(42, 34, 22, 0.18);
+  transition: transform 180ms ease, background-color 180ms ease;
+}
+
+.hero-ball.is-empty {
+  background: #c8c1b1;
+  color: #4b4d46;
+  box-shadow: inset 0 2px 6px rgba(42, 34, 22, 0.16);
+}
+.hero-ball.col-B { background: radial-gradient(circle at 30% 28%, #5a82ad, var(--col-b) 62%, #1a324d 100%); }
+.hero-ball.col-I { background: radial-gradient(circle at 30% 28%, #d66b5e, var(--col-i) 62%, #6d2118 100%); }
+.hero-ball.col-N { background: radial-gradient(circle at 30% 28%, #cba54f, var(--col-n) 62%, #5e4410 100%); }
+.hero-ball.col-G { background: radial-gradient(circle at 30% 28%, #5f9a80, var(--col-g) 62%, #1a3f2f 100%); }
+.hero-ball.col-O { background: radial-gradient(circle at 30% 28%, #9575a0, var(--col-o) 62%, #3d2844 100%); }
+
+.hero-ball-letter {
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  opacity: 0.94;
+}
+
+.hero-ball-num {
+  font-size: 2.15rem;
+  font-weight: 800;
+  line-height: 1.05;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.hero-ball.is-pop {
+  animation: ballPop 260ms cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+
+@keyframes ballPop {
+  0% { transform: scale(0.84); }
+  100% { transform: scale(1); }
+}
+
+.tray-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.stat-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.92rem;
+}
+
+.stat-label {
+  color: var(--ink-muted);
+}
+
+.stat-val {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 1rem;
+}
+
+.cage-status {
+  margin-top: 2px;
+  font-size: 0.85rem;
+  color: var(--ink-muted);
+  min-height: 1.25em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Recent strip */
+.recent-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  min-width: 0;
+}
+
+.recent-label {
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.recent-balls {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+.mini-ball {
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border: 1px dashed var(--line);
+  color: var(--ink-muted);
+  background: transparent;
+}
+
+.mini-ball.is-filled {
+  border-style: solid;
+  border-color: transparent;
+  color: #fffaf0;
+}
+.mini-ball.col-B { background: var(--col-b); }
+.mini-ball.col-I { background: var(--col-i); }
+.mini-ball.col-N { background: var(--col-n); }
+.mini-ball.col-G { background: var(--col-g); }
+.mini-ball.col-O { background: var(--col-o); }
+
+/* Action buttons */
+.cage-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fffaf5;
+  border-color: var(--accent);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+}
+
+.draw-cta {
+  width: 100%;
+  min-height: 54px;
+  font-size: 1.06rem;
+  border-radius: 14px;
+  box-shadow: 0 3px 10px rgba(184, 64, 46, 0.22);
+}
+
+.secondary-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.btn-tool {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 4px;
+  min-height: 52px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: #f1ece0;
+  border-color: var(--line);
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-tool span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.btn-tool.is-confirm {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fffaf5;
+}
+
+.btn-danger-soft.is-confirm:hover:not(:disabled) {
+  background: var(--accent-dark);
+}
+
+.btn-tool[aria-pressed="false"] {
+  color: var(--ink-muted);
+  background: var(--surface-sunk);
+}
+
+/* Master 1-75 Called Board */
+.board-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.board-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.section-heading {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+
+.board-legend {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+}
+
+/* Mobile portrait: 5 columns (B I N G O) x 15 rows -> fits 390px cleanly */
+.master-board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+  min-width: 0;
+}
+
+.board-band {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+  min-width: 0;
+}
+
+.board-letter {
+  height: 30px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: #fffaf0;
+}
+.board-letter.col-B { background: var(--col-b); }
+.board-letter.col-I { background: var(--col-i); }
+.board-letter.col-N { background: var(--col-n); }
+.board-letter.col-G { background: var(--col-g); }
+.board-letter.col-O { background: var(--col-o); }
+
+.board-lamps {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+
+.lamp {
+  height: 28px;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+  font-weight: 600;
+  background: #efeadf;
+  color: #777970;
+  border: 1px solid #e1dacb;
+}
+
+.lamp.is-called {
+  color: #fffaf0;
+  border-color: transparent;
+  font-weight: 700;
+}
+.lamp.is-called.col-B { background: var(--col-b); }
+.lamp.is-called.col-I { background: var(--col-i); }
+.lamp.is-called.col-N { background: var(--col-n); }
+.lamp.is-called.col-G { background: var(--col-g); }
+.lamp.is-called.col-O { background: var(--col-o); }
+
+.lamp.is-latest {
+  box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent);
+  position: relative;
+  z-index: 1;
+}
+
+/* Mode 2: Personal 5x5 Bingo Card */
+.card-layout {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.card-shell {
+  width: min(100%, 30rem);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.card-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.card-meta-left {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-inline: 2px;
+}
+
+.card-serial {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.line-counter {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.bingo-banner {
+  min-height: 2.35rem;
+  padding: 6px 12px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-size: 0.92rem;
+  font-weight: 600;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink-muted);
+}
+
+.bingo-banner.is-reach {
+  background: #f8f1e1;
+  border-color: #d6ba78;
+  color: #6b4f13;
+}
+
+.bingo-banner.is-bingo {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fffaf5;
+}
+
+/* Cotton-paper card stock frame */
+.bingo-card-frame {
+  background: var(--surface);
+  border: 2px solid #cfc6b2;
+  border-radius: 18px;
+  padding: 10px;
+  box-shadow:
+    inset 0 0 0 1px #ebe5d6,
+    0 5px 18px rgba(42, 34, 22, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bingo-letters {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+
+.bingo-letters span {
+  height: 36px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  color: #fffaf0;
+}
+.bingo-letters .col-b { background: var(--col-b); }
+.bingo-letters .col-i { background: var(--col-i); }
+.bingo-letters .col-n { background: var(--col-n); }
+.bingo-letters .col-g { background: var(--col-g); }
+.bingo-letters .col-o { background: var(--col-o); }
+
+.bingo-grid-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.bingo-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.bingo-cell {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0;
+  border-radius: 10px;
+  border: 1px solid #dad3c2;
+  background: #fdfcf7;
+  color: var(--ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.08rem, 4.8vw, 1.48rem);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.bingo-cell:hover:not(:disabled) {
+  background: #f5f0e5;
+}
+
+.bingo-cell .cell-num {
+  position: relative;
+  z-index: 1;
+  line-height: 1;
+}
+
+.bingo-cell.is-free {
+  background: #f9f2e7;
+  color: var(--accent-dark);
+  font-size: clamp(0.68rem, 2.5vw, 0.85rem);
+  font-family: inherit;
+  letter-spacing: 0.06em;
+  font-weight: 800;
+  cursor: default;
+}
+
+/* Hand-pressed translucent vermilion hanko ink ring */
+.bingo-cell .ink-stamp {
+  position: absolute;
+  inset: 10%;
+  border-radius: 50%;
+  border: 3.5px solid rgba(184, 64, 46, 0.8);
+  background: radial-gradient(circle at 46% 42%, rgba(184, 64, 46, 0.14) 0%, rgba(184, 64, 46, 0.24) 70%, rgba(184, 64, 46, 0.08) 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(184, 64, 46, 0.28);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(1.22) rotate(var(--stamp-rot, 0deg));
+  transition: opacity 120ms ease, transform 160ms cubic-bezier(0.22, 1.35, 0.36, 1);
+  z-index: 2;
+}
+
+.bingo-cell.is-stamped .ink-stamp {
+  opacity: 1;
+  transform: scale(1) rotate(var(--stamp-rot, 0deg));
+}
+
+.bingo-cell.is-stamped .cell-num {
+  color: #6b1d12;
+}
+
+.bingo-cell.is-in-line {
+  border-color: var(--accent);
+  background: #fcf1ee;
+}
+
+.bingo-lines-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  z-index: 3;
+}
+
+.card-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.btn-new-card {
+  grid-column: 1 / -1;
+  min-height: 48px;
+  font-size: 0.98rem;
+  border-radius: 13px;
+}
+
+.btn-new-card.is-confirm {
+  background: #7c2317;
+  border-color: #7c2317;
+}
+
+/* Toast (never shifts layout) */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 10px);
+  background: #252724;
+  color: #fbf9f3;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  max-width: min(92vw, 24rem);
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+  z-index: 40;
+}
+
+.toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Help dialog */
+dialog {
+  color: var(--ink);
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 18px 20px;
+  box-shadow: 0 18px 44px rgba(37, 39, 36, 0.22);
+}
+
+dialog::backdrop {
+  background: rgba(37, 39, 36, 0.4);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.dialog-head h2 {
+  margin: 0;
+  font-size: 1.18rem;
+}
+
+.help-section {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+}
+
+.help-section p {
+  margin: 0 0 10px;
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+.help-section p:last-child {
+  margin-bottom: 0;
+}
+
+h3 {
+  margin: 14px 0 4px;
+  font-size: 0.96rem;
+}
+
+p {
+  margin: 0 0 8px;
+  font-size: 0.93rem;
+}
+
+#offline {
+  display: block;
+  margin: 12px 0 6px;
+  text-align: center;
+  background: var(--surface-sunk);
+  border-color: var(--line);
+  overflow-wrap: anywhere;
+}
+
+#offline small {
+  color: var(--ink-muted);
+  margin-inline-start: 6px;
+}
+
+#update[hidden] { display: none }
+#update {
+  width: 100%;
+  margin-bottom: 6px;
+  background: var(--surface-sunk);
+  border-color: var(--line);
+  overflow-wrap: anywhere;
+}
+
+#updateStatus:not(:empty) {
+  display: block;
+  margin: 4px 0 8px;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+}
+
+/* Version history */
+#versions {
+  margin-block: 12px;
+  border-block: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+#versions summary {
+  display: list-item;
+  margin: 0;
+  padding-block: 12px;
+  min-height: 46px;
+  font-weight: 600;
+  color: var(--accent-dark);
+  cursor: pointer;
+}
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.92rem; line-height: 1.5; }
+.current-version { font-weight: 600; font-size: 0.92rem; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--ink-muted); }
+#pastVersions a, #allVersions {
+  display: flex; align-items: center; justify-content: center;
+  font: inherit; color: inherit; background: var(--surface-sunk);
+  text-decoration: none; padding: 8px 12px; border-radius: 10px;
+  min-width: 48px; min-height: 44px; text-align: center;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#allVersions { width: 100%; margin-top: 4px; }
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 12px;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.footer-links a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--accent-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Desktop & Wide Landscape: balanced workshop side-by-side layout */
+@media (min-width: 820px) {
+  .topbar {
+    gap: 16px;
+  }
+  .brand-group {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .cage-layout {
+    grid-template-columns: minmax(320px, 24.5rem) minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+  }
+
+  #cageCanvas {
+    height: 260px;
+  }
+
+  /* Horizontal 5 rows x 15 columns on desktop */
+  .master-board {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .board-band {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 8px;
+    align-items: center;
+  }
+
+  .board-letter {
+    height: 42px;
+    font-size: 1.05rem;
+  }
+
+  .board-lamps {
+    grid-template-columns: repeat(15, minmax(0, 1fr));
+    gap: 5px;
+  }
+
+  .lamp {
+    height: 42px;
+    font-size: 0.85rem;
+  }
+
+  .card-shell {
+    width: min(100%, 24.5rem);
+    gap: 8px;
+  }
+  .bingo-card-frame {
+    padding: 8px;
+  }
+  .bingo-letters span {
+    height: 32px;
+    font-size: 1.05rem;
+  }
+  .bingo-cell {
+    font-size: 1.25rem;
+  }
+}
+
+/* Mobile landscape compact adjustment (844x390 etc.) */
+@media (max-height: 500px) and (min-width: 640px) {
+  .cage-layout {
+    grid-template-columns: minmax(260px, 19rem) minmax(0, 1fr);
+    gap: 10px;
+  }
+  #cageCanvas {
+    height: 170px;
+  }
+  .master-board {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  .board-band {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 5px;
+  }
+  .board-letter {
+    height: 30px;
+    font-size: 0.85rem;
+  }
+  .board-lamps {
+    grid-template-columns: repeat(15, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .lamp {
+    height: 30px;
+    font-size: 0.72rem;
+  }
+  .card-shell {
+    width: min(100%, 24rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <div id="crashBanner" class="crash-banner" role="alert" hidden>
+    <span data-text="crashMessage">Something went wrong. Your view can be safely reloaded.</span>
+    <button id="crashReload" type="button" data-text="crashReload">Reload</button>
+  </div>
+
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <strong id="appTitle" class="app-title" data-text="appTitle">Bingo Cage</strong>
+        <span class="version-line" dir="ltr"><span id="version">v001</span><span class="beta-tag"> · Beta</span><span class="byline"> by TaiOne</span></span>
+      </div>
+      <div class="topbar-controls">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" class="icon-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <nav class="mode-switch" role="tablist" aria-label="Mode">
+      <button id="modeCage" type="button" role="tab" aria-selected="true" aria-controls="cagePanel" class="mode-tab is-active">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"/>
+          <ellipse cx="11" cy="11" rx="7" ry="3"/>
+          <path d="M11 4v14M6 19h10M7 17l-1 2M15 17l1 2M18 11l3-3"/>
+        </svg>
+        <span data-text="modeCage">Cage Host</span>
+      </button>
+      <button id="modeCard" type="button" role="tab" aria-selected="false" aria-controls="cardPanel" class="mode-tab">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="4" width="16" height="16" rx="2.5"/>
+          <path d="M9.33 4v16M14.66 4v16M4 9.33h16M4 14.66h16"/>
+          <circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>
+        </svg>
+        <span data-text="modeCard">Bingo Card</span>
+      </button>
+    </nav>
+
+    <section id="cagePanel" class="cage-layout" role="tabpanel" aria-labelledby="modeCage">
+      <div class="cage-stage card-surface">
+        <div class="cage-visual">
+          <canvas id="cageCanvas" width="360" height="280" role="img" aria-label="Rotary brass bingo cage"></canvas>
+          <span class="cage-hint" data-text="dragHint">Drag crank or tap button to spin</span>
+        </div>
+
+        <div class="tray-row">
+          <div id="currentBall" class="hero-ball is-empty" aria-live="polite" dir="ltr">
+            <span id="currentLetter" class="hero-ball-letter">—</span>
+            <span id="currentNumber" class="hero-ball-num">--</span>
+          </div>
+          <div class="tray-stats">
+            <div class="stat-line">
+              <span class="stat-label" data-text="drawnLabel">Drawn</span>
+              <strong id="drawnCount" class="stat-val" dir="ltr">00 / 75</strong>
+            </div>
+            <div class="stat-line">
+              <span class="stat-label" data-text="remainingLabel">Left</span>
+              <strong id="remainingCount" class="stat-val" dir="ltr">75</strong>
+            </div>
+            <div id="cageStatus" class="cage-status" data-text="readyToDraw">Ready to draw</div>
+          </div>
+        </div>
+
+        <div class="recent-strip" aria-label="Recent balls">
+          <span class="recent-label" data-text="recentLabel">Recent</span>
+          <div id="recentBalls" class="recent-balls" dir="ltr"></div>
+        </div>
+
+        <div class="cage-actions">
+          <button id="drawBtn" type="button" class="btn-primary draw-cta">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+              <path d="M21 3v6h-6"/>
+            </svg>
+            <span data-text="drawBall">Draw Ball</span>
+          </button>
+          <div class="secondary-row">
+            <button id="undoDrawBtn" type="button" class="btn-tool" disabled>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 14L4 9l5-5"/>
+                <path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
+              </svg>
+              <span data-text="undo">Undo</span>
+            </button>
+            <button id="cageSoundBtn" type="button" class="btn-tool" aria-pressed="true">
+              <svg class="snd-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9.5 9.5 0 0 1 0 14"/>
+              </svg>
+              <svg class="snd-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+                <path d="M22 9l-6 6M16 9l6 6"/>
+              </svg>
+              <span data-text="sound">Sound</span>
+            </button>
+            <button id="cageShareBtn" type="button" class="btn-tool">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/>
+                <polyline points="16 6 12 2 8 6"/>
+                <line x1="12" y1="2" x2="12" y2="15"/>
+              </svg>
+              <span data-text="shareCardLink">Share</span>
+            </button>
+            <button id="resetCageBtn" type="button" class="btn-tool btn-danger-soft">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                <path d="M3 3v5h5"/>
+              </svg>
+              <span data-text="newGame">New Game</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="board-card card-surface">
+        <div class="board-head">
+          <h2 class="section-heading" data-text="boardTitle">Called Board</h2>
+          <span class="board-legend" dir="ltr">1–75</span>
+        </div>
+        <div id="masterBoard" class="master-board" dir="ltr" aria-label="Called numbers board"></div>
+      </div>
+    </section>
+
+    <section id="cardPanel" class="card-layout" role="tabpanel" aria-labelledby="modeCard" hidden>
+      <div class="card-shell">
+        <div class="card-meta">
+          <div class="card-meta-left">
+            <span class="card-serial" dir="ltr" id="cardCode">#0000</span>
+            <span class="line-counter" id="lineSummary" dir="ltr">0</span>
+          </div>
+          <div id="bingoBanner" class="bingo-banner" aria-live="polite">
+            <span id="bingoBannerText" data-text="tapToStamp">Tap a number to stamp</span>
+          </div>
+        </div>
+
+        <div class="bingo-card-frame">
+          <div class="bingo-letters" dir="ltr" aria-hidden="true">
+            <span class="col-b">B</span>
+            <span class="col-i">I</span>
+            <span class="col-n">N</span>
+            <span class="col-g">G</span>
+            <span class="col-o">O</span>
+          </div>
+          <div class="bingo-grid-wrap" dir="ltr">
+            <div id="bingoGrid" class="bingo-grid" role="grid" aria-label="Personal bingo card"></div>
+            <svg id="bingoLinesSvg" class="bingo-lines-svg" viewBox="0 0 500 500" preserveAspectRatio="none" aria-hidden="true"></svg>
+          </div>
+        </div>
+
+        <div class="card-actions">
+          <button id="undoStampBtn" type="button" class="btn-tool" disabled>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 14L4 9l5-5"/>
+              <path d="M20 20v-7a4 4 0 0 0-4-4H4"/>
+            </svg>
+            <span data-text="undo">Undo</span>
+          </button>
+          <button id="cardSoundBtn" type="button" class="btn-tool" aria-pressed="true">
+            <svg class="snd-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+              <path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9.5 9.5 0 0 1 0 14"/>
+            </svg>
+            <svg class="snd-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+              <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+              <path d="M22 9l-6 6M16 9l6 6"/>
+            </svg>
+            <span data-text="sound">Sound</span>
+          </button>
+          <button id="cardShareBtn" type="button" class="btn-tool">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/>
+              <polyline points="16 6 12 2 8 6"/>
+              <line x1="12" y1="2" x2="12" y2="15"/>
+            </svg>
+            <span data-text="shareCardLink">Share</span>
+          </button>
+          <button id="clearMarksBtn" type="button" class="btn-tool btn-danger-soft">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 6h18"/>
+              <path d="M8 6V4h8v2"/>
+              <path d="M19 6l-1 14H6L5 6"/>
+            </svg>
+            <span data-text="clearMarks">Clear</span>
+          </button>
+          <button id="newCardBtn" type="button" class="btn-primary btn-new-card">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="4" width="16" height="16" rx="2.5"/>
+              <path d="M12 8v8M8 12h8"/>
+            </svg>
+            <span data-text="newCard">New Card</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-hidden="true"></div>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="button" class="icon-btn" aria-label="Close">×</button>
+    </form>
+
+    <div class="help-section">
+      <p data-rich="helpCage"></p>
+      <p data-rich="helpCard"></p>
+      <p data-rich="helpShortcuts"></p>
+      <p data-rich="helpPrivacy"></p>
+    </div>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=bingo-cage&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a id="otherApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="otherApps">Explore more apps by TaiOne ↗</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "otherApps": "Explore more apps by TaiOne ↗",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "appTitle": "Bingo Cage",
+    "modeCage": "Cage Host",
+    "modeCard": "Bingo Card",
+    "dragHint": "Drag crank or tap button to spin",
+    "drawnLabel": "Drawn",
+    "remainingLabel": "Left",
+    "readyToDraw": "Ready to draw",
+    "spinning": "Spinning cage…",
+    "allDrawn": "All 75 balls drawn",
+    "recentLabel": "Recent",
+    "drawBall": "Draw Ball",
+    "undo": "Undo",
+    "sound": "Sound",
+    "soundOn": "Sound on",
+    "soundOff": "Sound off",
+    "shareCardLink": "Share",
+    "newGame": "New Game",
+    "confirmReset": "Tap again",
+    "boardTitle": "Called Board",
+    "tapToStamp": "Tap a number to stamp",
+    "freeLabel": "FREE",
+    "clearMarks": "Clear",
+    "confirmClear": "Confirm",
+    "newCard": "New Card",
+    "confirmNewCard": "Tap again to replace",
+    "linesLabel": "Lines: {n}",
+    "reachLabel": "1 away: {n}",
+    "bingoBanner": "BINGO · {n} line(s)",
+    "copiedLink": "Link copied",
+    "shareFailed": "Copy unavailable",
+    "shareTextCard": "Open your own offline 5×5 Bingo Card on your phone.",
+    "shareTextBingo": "BINGO! {n} line(s) on card {code}.",
+    "lastBallAria": "Current ball {ball}",
+    "cellAria": "{col} {n}",
+    "helpCage": "**Cage Host.** Drag the brass crank handle or tap **Draw Ball** (or press **Space**) to tumble the 75 balls with metallic clatter and record them on the board. Use **Undo** to revert a mis-tap. **New Game** asks for a second tap to avoid accidental resets.",
+    "helpCard": "**Bingo Card.** Generates a unique 5×5 card (B 1–15, I 16–30, N 31–45 with FREE, G 46–60, O 61–75). Tap any square to stamp or lift a **red ink seal**. Completed rows, columns, and diagonals connect automatically.",
+    "helpShortcuts": "**Shortcuts & sound.** Press **Space** to draw in Cage Host mode, **?** for help, **Esc** to close dialogs, and **Ctrl+S / ⌘S** to save an offline copy. Silent phone switches and background tabs mute Web Audio.",
+    "helpPrivacy": "**Offline & private.** Everything runs locally with zero server uploads. Your game history, stamps, and preferences stay in your browser storage only.",
+    "crashMessage": "Something went wrong. Your view can be safely reloaded.",
+    "crashReload": "Reload"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "feedback": "回報問題／建議／敲碗",
+    "otherApps": "查看 TaiOne 的其他應用程式 ↗",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "appTitle": "搖獎籠賓果",
+    "modeCage": "搖獎籠主機",
+    "modeCard": "個人賓果卡",
+    "dragHint": "拖曳搖把旋轉，或點下方按鈕抽球",
+    "drawnLabel": "已搖出",
+    "remainingLabel": "剩餘",
+    "readyToDraw": "準備就緒，開始抽球",
+    "spinning": "金屬搖獎籠滾動中…",
+    "allDrawn": "75 顆球已全數搖出",
+    "recentLabel": "最近",
+    "drawBall": "拉動搖把抽球",
+    "undo": "退回",
+    "sound": "音效",
+    "soundOn": "音效開啟",
+    "soundOff": "音效關閉",
+    "shareCardLink": "分享",
+    "newGame": "重開",
+    "confirmReset": "再點確認",
+    "boardTitle": "歷史號碼燈板",
+    "tapToStamp": "輕點號碼蓋上紅章",
+    "freeLabel": "FREE",
+    "clearMarks": "清章",
+    "confirmClear": "確認清空",
+    "newCard": "換一張新牌卡",
+    "confirmNewCard": "再點一次換新牌",
+    "linesLabel": "連線 {n}",
+    "reachLabel": "聽牌 {n}",
+    "bingoBanner": "BINGO · {n} 條連線",
+    "copiedLink": "已複製連結",
+    "shareFailed": "無法複製連結",
+    "shareTextCard": "打開手機就能直接玩個人 5×5 賓果卡，免連線可離線使用。",
+    "shareTextBingo": "BINGO！牌卡 {code} 完成 {n} 條連線。",
+    "lastBallAria": "目前號碼 {ball}",
+    "cellAria": "{col} {n}",
+    "helpCage": "**搖獎籠主機。** 拖曳黃銅搖把旋轉滾球，或點擊「**拉動搖把抽球**」（桌機可按 **Space**）掉出 1–75 號碼球並自動亮燈記錄。誤觸可按「**退回**」；「**重開**」需再點一次確認，避免尾牙進行中誤刪紀錄。",
+    "helpCard": "**個人賓果卡。** 自動產生不重複的 5×5 賓果卡（B 1–15、I 16–30、N 31–45 含中央 FREE、G 46–60、O 61–75）。手指輕點蓋上**紅泥印章**，再點一次即可取消；橫、直、斜完成連線會自動劃線計數。",
+    "helpShortcuts": "**快捷鍵與音效。** 搖獎模式按 **Space** 抽球、**?** 開啟說明、**Esc** 關閉視窗、**Ctrl+S／⌘S** 另存單檔離線版。手機開啟靜音鍵或切到背景會自動暫停音效。",
+    "helpPrivacy": "**離線與隱私。** 全程本機運算、零伺服器上傳。抽球歷史、印章標記與偏好設定只保留在你的裝置瀏覽器中。",
+    "crashMessage": "畫面發生預期外錯誤，點此可安全重新載入。",
+    "crashReload": "重新載入"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "feedback": "反馈问题／建议／许愿",
+    "otherApps": "查看 TaiOne 的其他应用 ↗",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "appTitle": "摇奖笼宾果",
+    "modeCage": "摇奖笼主机",
+    "modeCard": "个人宾果卡",
+    "dragHint": "拖动摇把旋转，或点下方按钮抽球",
+    "drawnLabel": "已摇出",
+    "remainingLabel": "剩余",
+    "readyToDraw": "准备就绪，开始抽球",
+    "spinning": "金属摇奖笼滚动中…",
+    "allDrawn": "75 颗球已全数摇出",
+    "recentLabel": "最近",
+    "drawBall": "拉动摇把抽球",
+    "undo": "撤回",
+    "sound": "音效",
+    "soundOn": "音效开启",
+    "soundOff": "音效关闭",
+    "shareCardLink": "分享",
+    "newGame": "重开",
+    "confirmReset": "再点确认",
+    "boardTitle": "历史号码灯板",
+    "tapToStamp": "轻点号码盖上红章",
+    "freeLabel": "FREE",
+    "clearMarks": "清章",
+    "confirmClear": "确认清空",
+    "newCard": "换一张新牌卡",
+    "confirmNewCard": "再点一次换新牌",
+    "linesLabel": "连线 {n}",
+    "reachLabel": "听牌 {n}",
+    "bingoBanner": "BINGO · {n} 条连线",
+    "copiedLink": "已复制链接",
+    "shareFailed": "无法复制链接",
+    "shareTextCard": "打开手机即可直接使用个人 5×5 宾果卡，免联网可离线使用。",
+    "shareTextBingo": "BINGO！牌卡 {code} 完成 {n} 条连线。",
+    "lastBallAria": "当前号码 {ball}",
+    "cellAria": "{col} {n}",
+    "helpCage": "**摇奖笼主机。** 拖动黄铜摇把旋转滚球，或点击“**拉动摇把抽球**”（桌面端可按 **Space**）掉出 1–75 号码球并自动亮灯记录。误触可按“**撤回**”；“**重开**”需二次点击确认。",
+    "helpCard": "**个人宾果卡。** 自动生成不重复的 5×5 宾果卡（B 1–15、I 16–30、N 31–45 含中央 FREE、G 46–60、O 61–75）。轻点盖上**红泥印章**，再点取消；横竖斜连线自动划线计数。",
+    "helpShortcuts": "**快捷键与音效。** 摇奖模式按 **Space** 抽球、**?** 打开说明、**Esc** 关闭弹窗、**Ctrl+S／⌘S** 另存单文件离线版。静音或切到后台会自动暂停音效。",
+    "helpPrivacy": "**离线与隐私。** 全程本地运行、零服务器上传。抽球历史、印章标记与偏好仅保存在当前浏览器中。",
+    "crashMessage": "页面出现意外错误，点击即可安全重载。",
+    "crashReload": "重新加载"
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "feedback": "不具合報告・ご提案・リクエスト",
+    "otherApps": "TaiOne のほかのアプリを見る ↗",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "appTitle": "ビンゴケージ",
+    "modeCage": "抽選機",
+    "modeCard": "ビンゴカード",
+    "dragHint": "ハンドルを回すかボタンを押して抽選",
+    "drawnLabel": "抽選済",
+    "remainingLabel": "残り",
+    "readyToDraw": "準備完了",
+    "spinning": "ケージ回転中…",
+    "allDrawn": "75 球すべて抽選済",
+    "recentLabel": "履歴",
+    "drawBall": "ボールを引く",
+    "undo": "戻す",
+    "sound": "音",
+    "soundOn": "音オン",
+    "soundOff": "音オフ",
+    "shareCardLink": "共有",
+    "newGame": "リセット",
+    "confirmReset": "もう一度押す",
+    "boardTitle": "抽選ボード",
+    "tapToStamp": "数字をタップして押印",
+    "freeLabel": "FREE",
+    "clearMarks": "消去",
+    "confirmClear": "確認",
+    "newCard": "新しいカード",
+    "confirmNewCard": "もう一度押して変更",
+    "linesLabel": "ライン {n}",
+    "reachLabel": "リーチ {n}",
+    "bingoBanner": "BINGO · {n} ライン",
+    "copiedLink": "リンクをコピーしました",
+    "shareFailed": "コピーできませんでした",
+    "shareTextCard": "オフライン対応の 5×5 ビンゴカードをスマホですぐ開けます。",
+    "shareTextBingo": "BINGO! カード {code} で {n} ライン達成。",
+    "lastBallAria": "現在の番号 {ball}",
+    "cellAria": "{col} {n}",
+    "helpCage": "**抽選機。** 真鍮ハンドルをドラッグするか「**ボールを引く**」（PC では **Space**）で 1–75 の球を回し、ボードに記録します。「**戻す**」で直前を取り消せ、「**リセット**」は誤操作防止のため 2 回押しです。",
+    "helpCard": "**ビンゴカード。** 重複のない 5×5 カードを自動生成します。マスをタップして**赤いハンコ**を押し、もう一度タップで外せます。縦・横・斜めの揃いを自動判定します。",
+    "helpShortcuts": "**ショートカットと音。** **Space** で抽選、**?** で説明、**Esc** で閉じ、**Ctrl+S / ⌘S** でオフライン HTML を保存できます。消音スイッチや背景タブでは音を止めます。",
+    "helpPrivacy": "**オフラインとプライバシー。** すべて端末内で動作し、サーバーへ送信しません。履歴や押印はブラウザ内にのみ保存されます。",
+    "crashMessage": "予期しないエラーが発生しました。安全に再読み込みできます。",
+    "crashReload": "再読み込み"
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
+    "otherApps": "TaiOne의 다른 앱 보기 ↗",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "appTitle": "빙고 케이지",
+    "modeCage": "추첨기",
+    "modeCard": "빙고 카드",
+    "dragHint": "손잡이를 돌리거나 버튼을 눌러 추첨",
+    "drawnLabel": "추첨됨",
+    "remainingLabel": "남음",
+    "readyToDraw": "준비 완료",
+    "spinning": "케이지 회전 중…",
+    "allDrawn": "75개 공 모두 추첨됨",
+    "recentLabel": "최근",
+    "drawBall": "공 뽑기",
+    "undo": "실행 취소",
+    "sound": "소리",
+    "soundOn": "소리 켜짐",
+    "soundOff": "소리 꺼짐",
+    "shareCardLink": "공유",
+    "newGame": "새 게임",
+    "confirmReset": "한 번 더 탭",
+    "boardTitle": "당첨 번호판",
+    "tapToStamp": "번호를 탭해 도장 찍기",
+    "freeLabel": "FREE",
+    "clearMarks": "지우기",
+    "confirmClear": "확인",
+    "newCard": "새 카드",
+    "confirmNewCard": "한 번 더 눌러 교체",
+    "linesLabel": "라인 {n}",
+    "reachLabel": "1개 남음 {n}",
+    "bingoBanner": "BINGO · {n}줄 완성",
+    "copiedLink": "링크 복사됨",
+    "shareFailed": "복사할 수 없음",
+    "shareTextCard": "오프라인에서도 바로 쓰는 5×5 빙고 카드를 열어보세요.",
+    "shareTextBingo": "BINGO! 카드 {code}에서 {n}줄 완성.",
+    "lastBallAria": "현재 공 {ball}",
+    "cellAria": "{col} {n}",
+    "helpCage": "**추첨기.** 황동 손잡이를 드래그하거나 **공 뽑기**(PC는 **Space**)를 눌러 1–75 공을 굴리고 번호판에 기록합니다. **새 게임**은 실수를 막기 위해 두 번 눌러 초기화합니다.",
+    "helpCard": "**빙고 카드.** 중복 없는 5×5 카드를 생성합니다. 칸을 눌러 **빨간 도장**을 찍고 다시 눌러 지웁니다. 가로·세로·대각선 완성 시 자동으로 표시합니다.",
+    "helpShortcuts": "**단축키와 소리.** **Space** 추첨, **?** 도움말, **Esc** 닫기, **Ctrl+S / ⌘S** 오프라인 저장을 지원합니다.",
+    "helpPrivacy": "**오프라인 및 개인정보.** 모든 데이터는 브라우저 안에만 저장되며 서버로 전송하지 않습니다.",
+    "crashMessage": "예기치 않은 오류가 발생했습니다. 안전하게 새로고침할 수 있습니다.",
+    "crashReload": "새로고침"
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "feedback": "Reportar problema / sugerencia / idea",
+    "otherApps": "Ver más apps de TaiOne ↗",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "appTitle": "Jaula de Bingo",
+    "modeCage": "Bombo",
+    "modeCard": "Cartón",
+    "dragHint": "Gira la manivela o pulsa el botón",
+    "drawnLabel": "Salieron",
+    "remainingLabel": "Quedan",
+    "readyToDraw": "Listo para sortear",
+    "spinning": "Girando bombo…",
+    "allDrawn": "Salieron las 75 bolas",
+    "recentLabel": "Últimas",
+    "drawBall": "Sacar bola",
+    "undo": "Deshacer",
+    "sound": "Sonido",
+    "soundOn": "Sonido activado",
+    "soundOff": "Sonido silenciado",
+    "shareCardLink": "Compartir",
+    "newGame": "Reiniciar",
+    "confirmReset": "Confirmar",
+    "boardTitle": "Tablero",
+    "tapToStamp": "Toca un número para sellar",
+    "freeLabel": "FREE",
+    "clearMarks": "Limpiar",
+    "confirmClear": "Confirmar",
+    "newCard": "Nuevo cartón",
+    "confirmNewCard": "Pulsa otra vez",
+    "linesLabel": "Líneas: {n}",
+    "reachLabel": "Falta 1: {n}",
+    "bingoBanner": "BINGO · {n} línea(s)",
+    "copiedLink": "Enlace copiado",
+    "shareFailed": "No se pudo copiar",
+    "shareTextCard": "Abre tu propio cartón de bingo 5×5 sin conexión.",
+    "shareTextBingo": "¡BINGO! {n} línea(s) en el cartón {code}.",
+    "lastBallAria": "Bola actual {ball}",
+    "cellAria": "{col} {n}",
+    "helpCage": "**Bombo.** Arrastra la manivela o pulsa **Sacar bola** (**Espacio**) para sortear del 1 al 75 con sonido metálico. **Reiniciar** pide un segundo toque.",
+    "helpCard": "**Cartón.** Genera un cartón 5×5 único con centro FREE. Toca una casilla para poner o quitar el **sello rojo**; las líneas se detectan solas.",
+    "helpShortcuts": "**Atajos y audio.** **Espacio** sortea, **?** abre ayuda, **Esc** cierra y **Ctrl+S / ⌘S** guarda copia sin conexión.",
+    "helpPrivacy": "**Privacidad.** Todo funciona sin conexión en tu navegador; no se sube nada.",
+    "crashMessage": "Ocurrió un error inesperado. Puedes recargar con seguridad.",
+    "crashReload": "Recargar"
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "feedback": "Relatar problema / sugestão / ideia",
+    "otherApps": "Ver mais apps da TaiOne ↗",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "appTitle": "Globo de Bingo",
+    "modeCage": "Globo",
+    "modeCard": "Cartela",
+    "dragHint": "Gire a manivela ou toque no botão",
+    "drawnLabel": "Sorteadas",
+    "remainingLabel": "Restam",
+    "readyToDraw": "Pronto para sortear",
+    "spinning": "Girando globo…",
+    "allDrawn": "Todas as 75 bolas sorteadas",
+    "recentLabel": "Recentes",
+    "drawBall": "Sortear bola",
+    "undo": "Desfazer",
+    "sound": "Som",
+    "soundOn": "Som ligado",
+    "soundOff": "Som desligado",
+    "shareCardLink": "Compartilhar",
+    "newGame": "Reiniciar",
+    "confirmReset": "Confirmar",
+    "boardTitle": "Painel",
+    "tapToStamp": "Toque para carimbar",
+    "freeLabel": "FREE",
+    "clearMarks": "Limpar",
+    "confirmClear": "Confirmar",
+    "newCard": "Nova cartela",
+    "confirmNewCard": "Toque novamente",
+    "linesLabel": "Linhas: {n}",
+    "reachLabel": "Falta 1: {n}",
+    "bingoBanner": "BINGO · {n} linha(s)",
+    "copiedLink": "Link copiado",
+    "shareFailed": "Falha ao copiar",
+    "shareTextCard": "Abra sua própria cartela de bingo 5×5 offline.",
+    "shareTextBingo": "BINGO! {n} linha(s) na cartela {code}.",
+    "lastBallAria": "Bola atual {ball}",
+    "cellAria": "{col} {n}",
+    "helpCage": "**Globo.** Arraste a manivela ou toque em **Sortear bola** (**Espaço**) para sortear de 1 a 75 com som metálico. **Reiniciar** exige segundo toque.",
+    "helpCard": "**Cartela.** Gera uma cartela 5×5 única com centro FREE. Toque para aplicar ou remover o **carimbo vermelho**; linhas são detectadas automaticamente.",
+    "helpShortcuts": "**Atalhos.** **Espaço** sorteia, **?** abre ajuda, **Esc** fecha e **Ctrl+S / ⌘S** salva versão offline.",
+    "helpPrivacy": "**Privacidade.** Funciona totalmente offline no navegador, sem envio de dados.",
+    "crashMessage": "Ocorreu um erro inesperado. Recarregue com segurança.",
+    "crashReload": "Recarregar"
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "feedback": "Signaler un bug / suggestion / idée",
+    "otherApps": "Autres apps de TaiOne ↗",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "appTitle": "Cage de Bingo",
+    "modeCage": "Cage",
+    "modeCard": "Grille",
+    "dragHint": "Tournez la manivelle ou appuyez",
+    "drawnLabel": "Tirées",
+    "remainingLabel": "Restent",
+    "readyToDraw": "Prêt à tirer",
+    "spinning": "Rotation…",
+    "allDrawn": "75 boules tirées",
+    "recentLabel": "Récent",
+    "drawBall": "Tirer une boule",
+    "undo": "Annuler",
+    "sound": "Son",
+    "soundOn": "Son activé",
+    "soundOff": "Son coupé",
+    "shareCardLink": "Partager",
+    "newGame": "Nouveau",
+    "confirmReset": "Confirmer",
+    "boardTitle": "Tableau",
+    "tapToStamp": "Touchez pour tamponner",
+    "freeLabel": "FREE",
+    "clearMarks": "Effacer",
+    "confirmClear": "Confirmer",
+    "newCard": "Nouvelle grille",
+    "confirmNewCard": "Toucher encore",
+    "linesLabel": "Lignes : {n}",
+    "reachLabel": "À 1 : {n}",
+    "bingoBanner": "BINGO · {n} ligne(s)",
+    "copiedLink": "Lien copié",
+    "shareFailed": "Copie impossible",
+    "shareTextCard": "Ouvrez votre grille de bingo 5×5 hors ligne.",
+    "shareTextBingo": "BINGO ! {n} ligne(s) sur {code}.",
+    "lastBallAria": "Boule actuelle {ball}",
+    "cellAria": "{col} {n}",
+    "helpCage": "**Cage.** Faites tourner la manivelle ou touchez **Tirer une boule** (**Espace**) pour tirer 1–75 avec effet métallique. **Nouveau** demande un second appui.",
+    "helpCard": "**Grille.** Génère une grille 5×5 unique. Touchez pour apposer ou retirer le **tampon rouge** ; les lignes sont comptées automatiquement.",
+    "helpShortcuts": "**Raccourcis.** **Espace** tire, **?** ouvre l’aide, **Esc** ferme, **Ctrl+S / ⌘S** enregistre hors ligne.",
+    "helpPrivacy": "**Confidentialité.** Tout reste localement dans votre navigateur sans envoi serveur.",
+    "crashMessage": "Une erreur est survenue. Rechargez en toute sécurité.",
+    "crashReload": "Recharger"
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "feedback": "Problem melden / Vorschlag / Wunsch",
+    "otherApps": "Weitere Apps von TaiOne ↗",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "appTitle": "Bingo-Trommel",
+    "modeCage": "Trommel",
+    "modeCard": "Bingokarte",
+    "dragHint": "Kurbel drehen oder Knopf tippen",
+    "drawnLabel": "Gezogen",
+    "remainingLabel": "Übrig",
+    "readyToDraw": "Bereit zum Ziehen",
+    "spinning": "Trommel dreht…",
+    "allDrawn": "Alle 75 Kugeln gezogen",
+    "recentLabel": "Zuletzt",
+    "drawBall": "Kugel ziehen",
+    "undo": "Zurück",
+    "sound": "Ton",
+    "soundOn": "Ton an",
+    "soundOff": "Ton aus",
+    "shareCardLink": "Teilen",
+    "newGame": "Neu",
+    "confirmReset": "Bestätigen",
+    "boardTitle": "Ziehtafel",
+    "tapToStamp": "Tippen zum Stempeln",
+    "freeLabel": "FREE",
+    "clearMarks": "Leeren",
+    "confirmClear": "Bestätigen",
+    "newCard": "Neue Karte",
+    "confirmNewCard": "Nochmal tippen",
+    "linesLabel": "Reihen: {n}",
+    "reachLabel": "1 fehlt: {n}",
+    "bingoBanner": "BINGO · {n} Reihe(n)",
+    "copiedLink": "Link kopiert",
+    "shareFailed": "Kopieren fehlgeschlagen",
+    "shareTextCard": "Öffne deine eigene Offline-Bingokarte (5×5).",
+    "shareTextBingo": "BINGO! {n} Reihe(n) auf Karte {code}.",
+    "lastBallAria": "Aktuelle Kugel {ball}",
+    "cellAria": "{col} {n}",
+    "helpCage": "**Trommel.** Kurbel drehen oder **Kugel ziehen** (**Leertaste**) für Zahlen 1–75 mit Metallklang. **Neu** erfordert zweimaliges Tippen.",
+    "helpCard": "**Bingokarte.** Erstellt eine einzigartige 5×5-Karte mit FREE. Tippen setzt oder entfernt den **roten Stempel**; Reihen werden automatisch erkannt.",
+    "helpShortcuts": "**Kürzel.** **Leertaste** zieht, **?** öffnet Hilfe, **Esc** schließt, **Ctrl+S / ⌘S** speichert offline.",
+    "helpPrivacy": "**Datenschutz.** Alles bleibt lokal im Browser ohne Server-Upload.",
+    "crashMessage": "Ein Fehler ist aufgetreten. Sicher neu laden.",
+    "crashReload": "Neu laden"
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "feedback": "Segnala problema / suggerimento / idea",
+    "otherApps": "Altre app di TaiOne ↗",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "appTitle": "Gabbia Bingo",
+    "modeCage": "Gabbia",
+    "modeCard": "Cartella",
+    "dragHint": "Gira la manovella o premi il tasto",
+    "drawnLabel": "Estratti",
+    "remainingLabel": "Rimasti",
+    "readyToDraw": "Pronto",
+    "spinning": "Rotazione…",
+    "allDrawn": "75 palline estratte",
+    "recentLabel": "Recenti",
+    "drawBall": "Estrai pallina",
+    "undo": "Annulla",
+    "sound": "Audio",
+    "soundOn": "Audio attivo",
+    "soundOff": "Audio spento",
+    "shareCardLink": "Condividi",
+    "newGame": "Nuova",
+    "confirmReset": "Conferma",
+    "boardTitle": "Tabellone",
+    "tapToStamp": "Tocca per timbrare",
+    "freeLabel": "FREE",
+    "clearMarks": "Pulisci",
+    "confirmClear": "Conferma",
+    "newCard": "Nuova cartella",
+    "confirmNewCard": "Tocca ancora",
+    "linesLabel": "Linee: {n}",
+    "reachLabel": "Manca 1: {n}",
+    "bingoBanner": "BINGO · {n} linea/e",
+    "copiedLink": "Link copiato",
+    "shareFailed": "Copia non riuscita",
+    "shareTextCard": "Apri la tua cartella bingo 5×5 offline.",
+    "shareTextBingo": "BINGO! {n} linea/e su {code}.",
+    "lastBallAria": "Numero attuale {ball}",
+    "cellAria": "{col} {n}",
+    "helpCage": "**Gabbia.** Ruota la manovella o premi **Estrai pallina** (**Spazio**) per estrarre 1–75 con suono metallico. **Nuova** richiede doppio tocco.",
+    "helpCard": "**Cartella.** Crea una cartella 5×5 unica con centro FREE. Tocca per mettere o togliere il **timbro rosso**.",
+    "helpShortcuts": "**Tasti.** **Spazio** estrae, **?** guida, **Esc** chiude, **Ctrl+S / ⌘S** salva offline.",
+    "helpPrivacy": "**Privacy.** Tutto resta nel browser, nessun invio al server.",
+    "crashMessage": "Errore imprevisto. Ricarica in sicurezza.",
+    "crashReload": "Ricarica"
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "feedback": "Сообщить о проблеме / идея / пожелание",
+    "otherApps": "Другие приложения TaiOne ↗",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "appTitle": "Бинго-барабан",
+    "modeCage": "Барабан",
+    "modeCard": "Карточка",
+    "dragHint": "Крутите ручку или нажмите кнопку",
+    "drawnLabel": "Выпало",
+    "remainingLabel": "Осталось",
+    "readyToDraw": "Готово",
+    "spinning": "Вращение…",
+    "allDrawn": "Все 75 шаров выпали",
+    "recentLabel": "Недавние",
+    "drawBall": "Вытянуть шар",
+    "undo": "Отмена",
+    "sound": "Звук",
+    "soundOn": "Звук вкл.",
+    "soundOff": "Звук выкл.",
+    "shareCardLink": "Поделиться",
+    "newGame": "Заново",
+    "confirmReset": "Ещё раз",
+    "boardTitle": "Табло",
+    "tapToStamp": "Нажмите, чтобы отметить",
+    "freeLabel": "FREE",
+    "clearMarks": "Сброс",
+    "confirmClear": "Подтвердить",
+    "newCard": "Новая карточка",
+    "confirmNewCard": "Нажмите ещё раз",
+    "linesLabel": "Линии: {n}",
+    "reachLabel": "До бинго 1: {n}",
+    "bingoBanner": "BINGO · линий: {n}",
+    "copiedLink": "Ссылка скопирована",
+    "shareFailed": "Не удалось скопировать",
+    "shareTextCard": "Откройте личную карточку бинго 5×5 без интернета.",
+    "shareTextBingo": "BINGO! Линий: {n}, карта {code}.",
+    "lastBallAria": "Текущий шар {ball}",
+    "cellAria": "{col} {n}",
+    "helpCage": "**Барабан.** Вращайте ручку или нажмите **Вытянуть шар** (**Пробел**) для чисел 1–75. **Заново** требует повторного нажатия.",
+    "helpCard": "**Карточка.** Создаёт уникальную сетку 5×5 с FREE в центре. Нажмите, чтобы поставить или снять **красный штамп**.",
+    "helpShortcuts": "**Клавиши.** **Пробел** тянет шар, **?** справка, **Esc** закрыть, **Ctrl+S / ⌘S** сохранить офлайн.",
+    "helpPrivacy": "**Приватность.** Всё хранится только локально в браузере.",
+    "crashMessage": "Произошла ошибка. Перезагрузите страницу.",
+    "crashReload": "Перезагрузить"
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
+    "otherApps": "TaiOne’ın diğer uygulamaları ↗",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "appTitle": "Tombala Kafesi",
+    "modeCage": "Kafes",
+    "modeCard": "Kart",
+    "dragHint": "Kolu çevirin veya düğmeye dokunun",
+    "drawnLabel": "Çekilen",
+    "remainingLabel": "Kalan",
+    "readyToDraw": "Hazır",
+    "spinning": "Kafes dönüyor…",
+    "allDrawn": "75 top çekildi",
+    "recentLabel": "Son",
+    "drawBall": "Top çek",
+    "undo": "Geri al",
+    "sound": "Ses",
+    "soundOn": "Ses açık",
+    "soundOff": "Ses kapalı",
+    "shareCardLink": "Paylaş",
+    "newGame": "Yeni oyun",
+    "confirmReset": "Tekrar dokun",
+    "boardTitle": "Pano",
+    "tapToStamp": "Damgalamak için dokunun",
+    "freeLabel": "FREE",
+    "clearMarks": "Temizle",
+    "confirmClear": "Onayla",
+    "newCard": "Yeni kart",
+    "confirmNewCard": "Tekrar dokunun",
+    "linesLabel": "Çizgi: {n}",
+    "reachLabel": "1 kaldı: {n}",
+    "bingoBanner": "BINGO · {n} çizgi",
+    "copiedLink": "Bağlantı kopyalandı",
+    "shareFailed": "Kopyalanamadı",
+    "shareTextCard": "Çevrimdışı 5×5 bingo kartınızı açın.",
+    "shareTextBingo": "BINGO! {code} kartında {n} çizgi.",
+    "lastBallAria": "Geçerli top {ball}",
+    "cellAria": "{col} {n}",
+    "helpCage": "**Kafes.** Kolu sürükleyin veya **Top çek** (**Boşluk**) ile 1–75 çekiliş yapın. **Yeni oyun** iki dokunuş ister.",
+    "helpCard": "**Kart.** Ortası FREE olan benzersiz 5×5 kart üretir. **Kırmızı damga** için dokunun.",
+    "helpShortcuts": "**Kısayollar.** **Boşluk** çeker, **?** yardım, **Esc** kapatır, **Ctrl+S / ⌘S** çevrimdışı kaydeder.",
+    "helpPrivacy": "**Gizlilik.** Her şey yalnızca tarayıcınızda yerel olarak saklanır.",
+    "crashMessage": "Beklenmeyen bir hata oluştu. Güvenle yenileyin.",
+    "crashReload": "Yenile"
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
+    "otherApps": "تطبيقات أخرى من TaiOne ↗",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "appTitle": "قفص البنغو",
+    "modeCage": "القفص",
+    "modeCard": "بطاقة البنغو",
+    "dragHint": "أدر المقبض أو اضغط الزر",
+    "drawnLabel": "المسحوب",
+    "remainingLabel": "المتبقي",
+    "readyToDraw": "جاهز للسحب",
+    "spinning": "جارٍ التدوير…",
+    "allDrawn": "تم سحب 75 كرة",
+    "recentLabel": "الأحدث",
+    "drawBall": "اسحب كرة",
+    "undo": "تراجع",
+    "sound": "الصوت",
+    "soundOn": "الصوت مفعّل",
+    "soundOff": "الصوت مكتوم",
+    "shareCardLink": "مشاركة",
+    "newGame": "جولة جديدة",
+    "confirmReset": "اضغط للتأكيد",
+    "boardTitle": "لوحة الأرقام",
+    "tapToStamp": "المس الرقم لوضع الختم",
+    "freeLabel": "FREE",
+    "clearMarks": "مسح",
+    "confirmClear": "تأكيد",
+    "newCard": "بطاقة جديدة",
+    "confirmNewCard": "اضغط مرة أخرى",
+    "linesLabel": "الخطوط: {n}",
+    "reachLabel": "باقي 1: {n}",
+    "bingoBanner": "BINGO · {n} خط",
+    "copiedLink": "تم نسخ الرابط",
+    "shareFailed": "تعذّر النسخ",
+    "shareTextCard": "افتح بطاقة بنغو 5×5 دون اتصال.",
+    "shareTextBingo": "BINGO! {n} خط على البطاقة {code}.",
+    "lastBallAria": "الكرة الحالية {ball}",
+    "cellAria": "{col} {n}",
+    "helpCage": "**القفص.** أدر المقبض أو اضغط **اسحب كرة** (**Space**) لسحب الأرقام 1–75 مع صوت معدني. **جولة جديدة** تتطلب ضغطتين.",
+    "helpCard": "**البطاقة.** تنشئ بطاقة 5×5 فريدة مع خانة FREE. المس لوضع **الختم الأحمر** أو إزالته.",
+    "helpShortcuts": "**الاختصارات.** **Space** للسحب، **?** للمساعدة، **Esc** للإغلاق، **Ctrl+S / ⌘S** للحفظ دون اتصال.",
+    "helpPrivacy": "**الخصوصية.** يعمل بالكامل محليًا دون رفع أي بيانات.",
+    "crashMessage": "حدث خطأ غير متوقع. يمكنك إعادة التحميل بأمان.",
+    "crashReload": "إعادة تحميل"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
+    "otherApps": "TaiOne के अन्य ऐप देखें ↗",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "appTitle": "बिंगो केज",
+    "modeCage": "केज",
+    "modeCard": "बिंगो कार्ड",
+    "dragHint": "हैंडल घुमाएँ या बटन दबाएँ",
+    "drawnLabel": "निकले",
+    "remainingLabel": "बाकी",
+    "readyToDraw": "तैयार",
+    "spinning": "घूम रहा है…",
+    "allDrawn": "सभी 75 गेंदें निकलीं",
+    "recentLabel": "हाल के",
+    "drawBall": "गेंद निकालें",
+    "undo": "वापस लें",
+    "sound": "ध्वनि",
+    "soundOn": "ध्वनि चालू",
+    "soundOff": "ध्वनि बंद",
+    "shareCardLink": "साझा करें",
+    "newGame": "नया खेल",
+    "confirmReset": "फिर टैप करें",
+    "boardTitle": "नंबर बोर्ड",
+    "tapToStamp": "मुहर लगाने के लिए टैप करें",
+    "freeLabel": "FREE",
+    "clearMarks": "साफ़ करें",
+    "confirmClear": "पुष्टि करें",
+    "newCard": "नया कार्ड",
+    "confirmNewCard": "फिर टैप करें",
+    "linesLabel": "लाइनें: {n}",
+    "reachLabel": "1 बाकी: {n}",
+    "bingoBanner": "BINGO · {n} लाइन",
+    "copiedLink": "लिंक कॉपी हुआ",
+    "shareFailed": "कॉपी नहीं हो सका",
+    "shareTextCard": "अपना ऑफ़लाइन 5×5 बिंगो कार्ड खोलें।",
+    "shareTextBingo": "BINGO! कार्ड {code} पर {n} लाइन।",
+    "lastBallAria": "वर्तमान गेंद {ball}",
+    "cellAria": "{col} {n}",
+    "helpCage": "**केज.** हैंडल घुमाएँ या **गेंद निकालें** (**Space**) से 1–75 नंबर निकालें। **नया खेल** दो बार टैप करने पर रीसेट होता है।",
+    "helpCard": "**कार्ड.** FREE केंद्र वाला 5×5 कार्ड बनाता है। **लाल मुहर** लगाने या हटाने के लिए टैप करें।",
+    "helpShortcuts": "**शॉर्टकट.** **Space** निकालें, **?** मदद, **Esc** बंद करें, **Ctrl+S / ⌘S** ऑफ़लाइन सेव करें।",
+    "helpPrivacy": "**गोपनीयता.** सब कुछ आपके ब्राउज़र में स्थानीय रूप से रहता है।",
+    "crashMessage": "कोई त्रुटि हुई। सुरक्षित रूप से रीलोड करें।",
+    "crashReload": "रीलोड करें"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
+    "otherApps": "TaiOne-এর আরও অ্যাপ দেখুন ↗",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "appTitle": "বিঙ্গো কেজ",
+    "modeCage": "কেজ",
+    "modeCard": "কার্ড",
+    "dragHint": "হ্যান্ডেল ঘোরান বা বোতামে ট্যাপ করুন",
+    "drawnLabel": "তোলা",
+    "remainingLabel": "বাকি",
+    "readyToDraw": "প্রস্তুত",
+    "spinning": "ঘুরছে…",
+    "allDrawn": "৭৫টি বল তোলা হয়েছে",
+    "recentLabel": "সাম্প্রতিক",
+    "drawBall": "বল তুলুন",
+    "undo": "পূর্বাবস্থা",
+    "sound": "শব্দ",
+    "soundOn": "শব্দ চালু",
+    "soundOff": "শব্দ বন্ধ",
+    "shareCardLink": "শেয়ার",
+    "newGame": "নতুন খেলা",
+    "confirmReset": "আবার ট্যাপ",
+    "boardTitle": "নম্বর বোর্ড",
+    "tapToStamp": "সিল দিতে ট্যাপ করুন",
+    "freeLabel": "FREE",
+    "clearMarks": "মুছুন",
+    "confirmClear": "নিশ্চিত",
+    "newCard": "নতুন কার্ড",
+    "confirmNewCard": "আবার ট্যাপ করুন",
+    "linesLabel": "লাইন: {n}",
+    "reachLabel": "১ বাকি: {n}",
+    "bingoBanner": "BINGO · {n} লাইন",
+    "copiedLink": "লিঙ্ক কপি হয়েছে",
+    "shareFailed": "কপি করা যায়নি",
+    "shareTextCard": "অফলাইনে 5×5 বিঙ্গো কার্ড খুলুন।",
+    "shareTextBingo": "BINGO! কার্ড {code}-এ {n} লাইন।",
+    "lastBallAria": "বর্তমান বল {ball}",
+    "cellAria": "{col} {n}",
+    "helpCage": "**কেজ।** হ্যান্ডেল ঘোরান বা **বল তুলুন** (**Space**) চেপে 1–75 তুলুন। **নতুন খেলা** দুইবার ট্যাপে রিসেট হয়।",
+    "helpCard": "**কার্ড।** FREE-সহ অনন্য 5×5 কার্ড তৈরি হয়। **লাল সিল** দিতে বা তুলতে ট্যাপ করুন।",
+    "helpShortcuts": "**শর্টকাট।** **Space** তুলুন, **?** সাহায্য, **Esc** বন্ধ, **Ctrl+S / ⌘S** অফলাইন সেভ।",
+    "helpPrivacy": "**গোপনীয়তা।** সবকিছু কেবল আপনার ব্রাউজারেই থাকে।",
+    "crashMessage": "একটি ত্রুটি ঘটেছে। নিরাপদে রিলোড করুন।",
+    "crashReload": "রিলোড"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "feedback": "Laporkan masalah / saran / ide aplikasi",
+    "otherApps": "Lihat aplikasi TaiOne lainnya ↗",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "appTitle": "Sangkar Bingo",
+    "modeCage": "Sangkar",
+    "modeCard": "Kartu",
+    "dragHint": "Putar engkol atau ketuk tombol",
+    "drawnLabel": "Keluar",
+    "remainingLabel": "Sisa",
+    "readyToDraw": "Siap diputar",
+    "spinning": "Memutar…",
+    "allDrawn": "75 bola selesai",
+    "recentLabel": "Terbaru",
+    "drawBall": "Putar & ambil",
+    "undo": "Urungkan",
+    "sound": "Suara",
+    "soundOn": "Suara aktif",
+    "soundOff": "Suara mati",
+    "shareCardLink": "Bagikan",
+    "newGame": "Ulang",
+    "confirmReset": "Ketuk lagi",
+    "boardTitle": "Papan Angka",
+    "tapToStamp": "Ketuk angka untuk cap",
+    "freeLabel": "FREE",
+    "clearMarks": "Hapus",
+    "confirmClear": "Konfirmasi",
+    "newCard": "Kartu Baru",
+    "confirmNewCard": "Ketuk lagi",
+    "linesLabel": "Garis: {n}",
+    "reachLabel": "Kurang 1: {n}",
+    "bingoBanner": "BINGO · {n} garis",
+    "copiedLink": "Tautan disalin",
+    "shareFailed": "Gagal menyalin",
+    "shareTextCard": "Buka kartu bingo 5×5 offline di ponselmu.",
+    "shareTextBingo": "BINGO! {n} garis di kartu {code}.",
+    "lastBallAria": "Bola saat ini {ball}",
+    "cellAria": "{col} {n}",
+    "helpCage": "**Sangkar.** Seret engkol atau tekan **Putar & ambil** (**Spasi**) untuk angka 1–75. **Ulang** butuh ketukan kedua.",
+    "helpCard": "**Kartu.** Membuat kartu 5×5 unik dengan tengah FREE. Ketuk untuk **cap merah**.",
+    "helpShortcuts": "**Pintasan.** **Spasi** ambil bola, **?** bantuan, **Esc** tutup, **Ctrl+S / ⌘S** simpan offline.",
+    "helpPrivacy": "**Privasi.** Semua tersimpan lokal di browser tanpa unggah ke server.",
+    "crashMessage": "Terjadi kesalahan. Muat ulang dengan aman.",
+    "crashReload": "Muat ulang"
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
+    "otherApps": "Xem thêm ứng dụng TaiOne ↗",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "appTitle": "Lồng Quay Bingo",
+    "modeCage": "Lồng quay",
+    "modeCard": "Thẻ bingo",
+    "dragHint": "Quay tay quay hoặc chạm nút",
+    "drawnLabel": "Đã quay",
+    "remainingLabel": "Còn lại",
+    "readyToDraw": "Sẵn sàng",
+    "spinning": "Đang quay…",
+    "allDrawn": "Đã quay đủ 75 bóng",
+    "recentLabel": "Gần đây",
+    "drawBall": "Quay bóng",
+    "undo": "Hoàn tác",
+    "sound": "Âm thanh",
+    "soundOn": "Bật âm thanh",
+    "soundOff": "Tắt âm thanh",
+    "shareCardLink": "Chia sẻ",
+    "newGame": "Ván mới",
+    "confirmReset": "Chạm lại",
+    "boardTitle": "Bảng số",
+    "tapToStamp": "Chạm số để đóng dấu",
+    "freeLabel": "FREE",
+    "clearMarks": "Xóa dấu",
+    "confirmClear": "Xác nhận",
+    "newCard": "Thẻ mới",
+    "confirmNewCard": "Chạm lại",
+    "linesLabel": "Hàng: {n}",
+    "reachLabel": "Còn 1: {n}",
+    "bingoBanner": "BINGO · {n} hàng",
+    "copiedLink": "Đã sao chép liên kết",
+    "shareFailed": "Không thể sao chép",
+    "shareTextCard": "Mở thẻ bingo 5×5 ngoại tuyến trên điện thoại.",
+    "shareTextBingo": "BINGO! {n} hàng trên thẻ {code}.",
+    "lastBallAria": "Bóng hiện tại {ball}",
+    "cellAria": "{col} {n}",
+    "helpCage": "**Lồng quay.** Kéo tay quay hoặc bấm **Quay bóng** (**Space**) cho số 1–75. **Ván mới** cần chạm hai lần.",
+    "helpCard": "**Thẻ bingo.** Tạo thẻ 5×5 không trùng có ô FREE. Chạm để đóng **dấu đỏ**.",
+    "helpShortcuts": "**Phím tắt.** **Space** quay, **?** hướng dẫn, **Esc** đóng, **Ctrl+S / ⌘S** lưu ngoại tuyến.",
+    "helpPrivacy": "**Quyền riêng tư.** Lưu cục bộ hoàn toàn trong trình duyệt.",
+    "crashMessage": "Đã xảy ra lỗi. Tải lại an toàn.",
+    "crashReload": "Tải lại"
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "otherApps": "ดูแอปอื่นของ TaiOne ↗",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "appTitle": "กรงหมุนบิงโก",
+    "modeCage": "กรงหมุน",
+    "modeCard": "การ์ดบิงโก",
+    "dragHint": "หมุนมือจับหรือแตะปุ่มเพื่อสุ่ม",
+    "drawnLabel": "ออกแล้ว",
+    "remainingLabel": "เหลือ",
+    "readyToDraw": "พร้อมสุ่ม",
+    "spinning": "กำลังหมุน…",
+    "allDrawn": "ครบ 75 ลูกแล้ว",
+    "recentLabel": "ล่าสุด",
+    "drawBall": "หมุนออกลูก",
+    "undo": "ย้อนกลับ",
+    "sound": "เสียง",
+    "soundOn": "เปิดเสียง",
+    "soundOff": "ปิดเสียง",
+    "shareCardLink": "แชร์",
+    "newGame": "เริ่มใหม่",
+    "confirmReset": "แตะอีกครั้ง",
+    "boardTitle": "กระดานเลข",
+    "tapToStamp": "แตะเลขเพื่อประทับตรา",
+    "freeLabel": "FREE",
+    "clearMarks": "ล้างตรา",
+    "confirmClear": "ยืนยัน",
+    "newCard": "การ์ดใหม่",
+    "confirmNewCard": "แตะอีกครั้ง",
+    "linesLabel": "แถวครบ: {n}",
+    "reachLabel": "ขาด 1: {n}",
+    "bingoBanner": "BINGO · {n} แถว",
+    "copiedLink": "คัดลอกลิงก์แล้ว",
+    "shareFailed": "คัดลอกไม่ได้",
+    "shareTextCard": "เปิดการ์ดบิงโก 5×5 ใช้งานออฟไลน์บนมือถือ",
+    "shareTextBingo": "BINGO! {n} แถว บนการ์ด {code}",
+    "lastBallAria": "ลูกปัจจุบัน {ball}",
+    "cellAria": "{col} {n}",
+    "helpCage": "**กรงหมุน.** ลากมือจับหรือแตะ **หมุนออกลูก** (**Space**) เพื่อสุ่มเลข 1–75 **เริ่มใหม่** ต้องแตะสองครั้ง",
+    "helpCard": "**การ์ดบิงโก.** สร้างการ์ด 5×5 ไม่ซ้ำพร้อมช่อง FREE แตะเพื่อประทับ **ตราแดง**",
+    "helpShortcuts": "**คีย์ลัด.** **Space** สุ่ม, **?** วิธีใช้, **Esc** ปิด, **Ctrl+S / ⌘S** บันทึกออฟไลน์",
+    "helpPrivacy": "**ความเป็นส่วนตัว.** ข้อมูลทั้งหมดเก็บไว้ในเบราว์เซอร์ของคุณเท่านั้น",
+    "crashMessage": "เกิดข้อผิดพลาด โหลดใหม่ได้อย่างปลอดภัย",
+    "crashReload": "โหลดใหม่"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Synthesized mechanical brass cage, ceramic ball, wooden stamp and chime sounds.
+// Zero external audio assets and zero silent keep-alive oscillators.
+const BingoAudio = (() => {
+  let ctx = null;
+  let noiseBuf = null;
+  let enabled = true;
+
+  function ensureContext() {
+    if (!enabled) return null;
+    if (typeof window === 'undefined') return null;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+    try {
+      if (!ctx) ctx = new AudioCtx();
+      if (ctx.state === 'suspended') {
+        const res = ctx.resume();
+        if (res && typeof res.catch === 'function') res.catch(() => {});
+      }
+      if (!noiseBuf && ctx) {
+        const len = Math.floor(ctx.sampleRate * 0.25);
+        noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = noiseBuf.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      }
+      return ctx;
+    } catch {
+      return null;
+    }
+  }
+
+  function suspend() {
+    try {
+      if (ctx && ctx.state === 'running') {
+        const res = ctx.suspend();
+        if (res && typeof res.catch === 'function') res.catch(() => {});
+      }
+    } catch { /* ignore */ }
+  }
+
+  function setEnabled(on) {
+    enabled = Boolean(on);
+    if (!enabled) suspend();
+  }
+
+  function isEnabled() {
+    return enabled;
+  }
+
+  function playMetallicClick(t, freq, gainPeak, dur) {
+    const c = ctx;
+    if (!c) return;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(freq, t);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(120, freq * 0.58), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(gainPeak, t + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g);
+    g.connect(c.destination);
+    osc.start(t);
+    osc.stop(t + dur + 0.01);
+  }
+
+  function playNoiseBurst(t, centerFreq, q, gainPeak, dur) {
+    const c = ctx;
+    if (!c || !noiseBuf) return;
+    const noiseNode = c.createBufferSource();
+    noiseNode.buffer = noiseBuf;
+    const filter = c.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(centerFreq, t);
+    filter.Q.setValueAtTime(q, t);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(gainPeak, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    noiseNode.connect(filter);
+    filter.connect(g);
+    g.connect(c.destination);
+    noiseNode.start(t, Math.random() * 0.12, dur + 0.01);
+  }
+
+  function playCrankTick() {
+    const c = ensureContext();
+    if (!c) return;
+    const now = c.currentTime;
+    playMetallicClick(now, 1550 + Math.random() * 280, 0.045, 0.028);
+    playNoiseBurst(now, 3200, 6, 0.03, 0.02);
+  }
+
+  function playWireRattle(intensity = 0.7) {
+    const c = ensureContext();
+    if (!c) return;
+    const clamped = Math.max(0.15, Math.min(1, intensity));
+    const now = c.currentTime;
+    const hits = Math.random() < 0.5 ? 2 : 1;
+    for (let i = 0; i < hits; i++) {
+      const t = now + i * (0.018 + Math.random() * 0.028);
+      // Ceramic clink partial
+      playMetallicClick(t, 1250 + Math.random() * 1400, 0.042 * clamped, 0.032 + Math.random() * 0.025);
+      // Wire cage ping
+      playMetallicClick(t + 0.004, 2400 + Math.random() * 900, 0.018 * clamped, 0.05);
+      playNoiseBurst(t, 2900 + Math.random() * 1200, 4.5, 0.03 * clamped, 0.028);
+    }
+  }
+
+  function playBallDrop() {
+    const c = ensureContext();
+    if (!c) return;
+    const now = c.currentTime;
+    // Gate metallic latch clink
+    playMetallicClick(now, 1880, 0.08, 0.075);
+    playMetallicClick(now + 0.012, 2920, 0.045, 0.11);
+    playNoiseBurst(now, 2400, 3.2, 0.05, 0.05);
+    // Ceramic ball settling twice into wooden tray
+    playMetallicClick(now + 0.11, 860, 0.11, 0.06);
+    playNoiseBurst(now + 0.11, 680, 1.8, 0.08, 0.045);
+    playMetallicClick(now + 0.21, 940, 0.065, 0.045);
+    playMetallicClick(now + 0.275, 1020, 0.032, 0.035);
+  }
+
+  function playStamp() {
+    const c = ensureContext();
+    if (!c) return;
+    const now = c.currentTime;
+    // Soft rubber-and-wood hanko press thud
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(220, now);
+    osc.frequency.exponentialRampToValueAtTime(82, now + 0.075);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(0.16, now + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
+    osc.connect(g);
+    g.connect(c.destination);
+    osc.start(now);
+    osc.stop(now + 0.1);
+    playNoiseBurst(now, 520, 1.2, 0.075, 0.05);
+  }
+
+  function playUnstamp() {
+    const c = ensureContext();
+    if (!c) return;
+    const now = c.currentTime;
+    playMetallicClick(now, 520, 0.045, 0.04);
+    playNoiseBurst(now, 1400, 2.2, 0.025, 0.03);
+  }
+
+  function playShuffle() {
+    const c = ensureContext();
+    if (!c) return;
+    const now = c.currentTime;
+    for (let i = 0; i < 4; i++) {
+      playNoiseBurst(now + i * 0.035, 1800 + i * 320, 2.2, 0.035, 0.032);
+    }
+  }
+
+  function playBingoChime() {
+    const c = ensureContext();
+    if (!c) return;
+    const now = c.currentTime;
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((freq, i) => {
+      const t = now + i * 0.085;
+      const osc = c.createOscillator();
+      const harm = c.createOscillator();
+      const g = c.createGain();
+      osc.type = 'sine';
+      harm.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t);
+      harm.frequency.setValueAtTime(freq * 2, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(i === 3 ? 0.11 : 0.085, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+      const hg = c.createGain();
+      hg.gain.setValueAtTime(0.2, t);
+      osc.connect(g);
+      harm.connect(hg);
+      hg.connect(g);
+      g.connect(c.destination);
+      osc.start(t);
+      harm.start(t);
+      osc.stop(t + 0.58);
+      harm.stop(t + 0.58);
+    });
+  }
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) suspend();
+    });
+  }
+
+  return {
+    setEnabled,
+    isEnabled,
+    suspend,
+    playCrankTick,
+    playWireRattle,
+    playBallDrop,
+    playStamp,
+    playUnstamp,
+    playShuffle,
+    playBingoChime
+  };
+})();
+</script>
+<script>
+'use strict';
+
+// High-DPI tactile brass rotary bingo cage with 2D physical ball tumbling simulation,
+// interactive drag-to-crank handle, chute drop release, and battery-safe RAF lifecycle.
+const BingoCageRenderer = (() => {
+  const COLUMN_COLORS = {
+    B: { base: '#2b507a', light: '#5a82ad', dark: '#1a324d' },
+    I: { base: '#a8382c', light: '#d66b5e', dark: '#6d2118' },
+    N: { base: '#967022', light: '#cba54f', dark: '#5e4410' },
+    G: { base: '#2d664e', light: '#5f9a80', dark: '#1a3f2f' },
+    O: { base: '#62456c', light: '#9575a0', dark: '#3d2844' }
+  };
+
+  function colOf(num) {
+    if (num <= 15) return 'B';
+    if (num <= 30) return 'I';
+    if (num <= 45) return 'N';
+    if (num <= 60) return 'G';
+    return 'O';
+  }
+
+  function create(canvas, callbacks) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      return {
+        syncBalls() {},
+        triggerDraw(ball, onLand) { if (onLand) onLand(ball); },
+        resize() {},
+        pause() {},
+        destroy() {},
+        isSpinning() { return false; }
+      };
+    }
+
+    let cssW = 320;
+    let cssH = 260;
+    let dpr = 1;
+    let geom = { cx: 145, cy: 118, r: 86, baseY: 228, ballR: 10.5 };
+
+    // Simulation state
+    let angle = 0.25;
+    let angVel = 0;
+    let balls = [];
+    let rafId = 0;
+    let lastTs = 0;
+    let isDrawing = false;
+    let drawTimer = 0;
+    let drawResolveFn = null;
+    let dropBall = null;
+    let dropProgress = 0;
+    let gateOpen = 0;
+    let rattleCooldown = 0;
+    let tickAccum = 0;
+    let activeSpin = false;
+    let destroyed = false;
+
+    // Pointer drag crank state
+    let dragging = false;
+    let lastPointerAngle = 0;
+    let dragSpinAccum = 0;
+
+    const prefersReduced = () =>
+      typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function computeGeometry() {
+      const padX = Math.max(18, cssW * 0.08);
+      const maxRByW = (cssW - padX * 2) * 0.35;
+      const maxRByH = cssH * 0.355;
+      const r = Math.max(54, Math.min(112, Math.min(maxRByW, maxRByH)));
+      const cx = cssW * 0.44;
+      const cy = cssH * 0.42;
+      const baseY = cy + r + Math.max(14, r * 0.2);
+      const ballR = Math.max(7.2, Math.min(11.8, r * 0.118));
+      geom = { cx, cy, r, baseY, ballR };
+    }
+
+    function seedBalls(remainingNumbers) {
+      const list = Array.isArray(remainingNumbers) ? remainingNumbers.slice() : [];
+      const rInner = geom.r - geom.ballR - 4;
+      const existing = new Map(balls.map(b => [b.n, b]));
+      const next = [];
+      for (let i = 0; i < list.length; i++) {
+        const n = list[i];
+        const prev = existing.get(n);
+        if (prev) {
+          next.push(prev);
+        } else {
+          // Pack calmly toward the lower bowl of the drum
+          const layer = Math.floor(i / 10);
+          const colIdx = (i % 10) - 4.5;
+          const jitter = ((n * 37) % 11 - 5) * 0.9;
+          const x = colIdx * geom.ballR * 1.68 + jitter;
+          const y = rInner * 0.68 - layer * geom.ballR * 1.38 - ((n * 13) % 7) * 0.6;
+          const dist = Math.hypot(x, y);
+          const scale = dist > rInner * 0.92 ? (rInner * 0.92) / dist : 1;
+          next.push({
+            n,
+            col: colOf(n),
+            x: x * scale,
+            y: y * scale,
+            vx: 0,
+            vy: 0,
+            rot: (n * 1.1) % (Math.PI * 2)
+          });
+        }
+      }
+      balls = next;
+      // Gently relax initial positions so balls sit settled
+      for (let pass = 0; pass < 8; pass++) stepCollisions(rInner, 0);
+    }
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      cssW = Math.round(rect.width);
+      cssH = Math.round(rect.height);
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      computeGeometry();
+      const rInner = geom.r - geom.ballR - 4;
+      for (const b of balls) {
+        const d = Math.hypot(b.x, b.y);
+        if (d > rInner) {
+          const s = rInner / d;
+          b.x *= s;
+          b.y *= s;
+        }
+      }
+      drawFrame();
+    }
+
+    function stepCollisions(rInner, velMag) {
+      const minD = geom.ballR * 1.88;
+      const len = balls.length;
+      for (let i = 0; i < len; i++) {
+        const a = balls[i];
+        for (let j = i + 1; j < len; j++) {
+          const b = balls[j];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < minD * minD) {
+            const d = Math.sqrt(d2) || 0.001;
+            const overlap = (minD - d) * 0.48;
+            const nx = dx / d;
+            const ny = dy / d;
+            a.x -= nx * overlap;
+            a.y -= ny * overlap;
+            b.x += nx * overlap;
+            b.y += ny * overlap;
+            if (velMag > 0.25) {
+              const rvx = b.vx - a.vx;
+              const rvy = b.vy - a.vy;
+              const vn = rvx * nx + rvy * ny;
+              if (vn < 0) {
+                const imp = vn * 0.42;
+                a.vx += imp * nx;
+                a.vy += imp * ny;
+                b.vx -= imp * nx;
+                b.vy -= imp * ny;
+              }
+            }
+          }
+        }
+      }
+      for (let i = 0; i < len; i++) {
+        const b = balls[i];
+        const d = Math.hypot(b.x, b.y);
+        if (d > rInner) {
+          const nx = b.x / d;
+          const ny = b.y / d;
+          b.x = nx * rInner;
+          b.y = ny * rInner;
+          const vn = b.vx * nx + b.vy * ny;
+          if (vn > 0) {
+            b.vx -= 1.34 * vn * nx;
+            b.vy -= 1.34 * vn * ny;
+          }
+        }
+      }
+    }
+
+    function stepPhysics(dt) {
+      const clampedDt = Math.min(0.035, Math.max(0.004, dt));
+      const rInner = geom.r - geom.ballR - 4;
+
+      if (dragging) {
+        angVel *= 0.85;
+      } else if (isDrawing && drawTimer < 0.72) {
+        // Energetic ramp-up spin while pulling crank
+        angVel += (10.5 - angVel) * clampedDt * 5.2;
+      } else {
+        // Natural brass axle friction
+        angVel *= Math.pow(0.18, clampedDt);
+        if (Math.abs(angVel) < 0.04) angVel = 0;
+      }
+
+      const dAngle = angVel * clampedDt;
+      angle += dAngle;
+
+      // Audio cues synced to physical motion
+      rattleCooldown -= clampedDt;
+      tickAccum += Math.abs(dAngle);
+      if (tickAccum > 0.55 && Math.abs(angVel) > 0.8) {
+        tickAccum = 0;
+        if (typeof BingoAudio !== 'undefined' && (dragging || isDrawing)) {
+          BingoAudio.playCrankTick();
+        }
+      }
+      if (rattleCooldown <= 0 && Math.abs(angVel) > 1.8 && balls.length > 0) {
+        rattleCooldown = 0.075 + Math.random() * 0.07;
+        if (typeof BingoAudio !== 'undefined') {
+          BingoAudio.playWireRattle(Math.min(1, Math.abs(angVel) / 8.5));
+        }
+      }
+
+      const gravity = 460;
+      const velMag = Math.abs(angVel);
+      let maxSpeed = 0;
+
+      for (let i = 0; i < balls.length; i++) {
+        const b = balls[i];
+        b.vy += gravity * clampedDt;
+
+        // Wire drum rib scoops balls upward on the rising side
+        const d = Math.hypot(b.x, b.y);
+        if (d > rInner * 0.7 && velMag > 0.35) {
+          const tx = -b.y / (d || 1);
+          const ty = b.x / (d || 1);
+          const ribLift = angVel * rInner * 0.92;
+          b.vx += (tx * ribLift - b.vx) * clampedDt * 3.1;
+          b.vy += (ty * ribLift - b.vy) * clampedDt * 3.1;
+          // Small chaotic bounce against internal brass baffles
+          if (velMag > 3 && ((i * 19 + Math.floor(angle * 3)) % 17 === 0)) {
+            b.vx += (Math.random() - 0.5) * 90;
+            b.vy += (Math.random() - 0.5) * 70;
+          }
+        }
+
+        b.vx *= Math.pow(0.45, clampedDt);
+        b.vy *= Math.pow(0.55, clampedDt);
+        b.x += b.vx * clampedDt;
+        b.y += b.vy * clampedDt;
+        b.rot += b.vx * clampedDt * 0.04;
+        const spd = Math.hypot(b.vx, b.vy);
+        if (spd > maxSpeed) maxSpeed = spd;
+      }
+
+      stepCollisions(rInner, velMag);
+
+      if (isDrawing) {
+        drawTimer += clampedDt;
+        if (drawTimer >= 0.92 && dropBall) {
+          gateOpen = Math.min(1, gateOpen + clampedDt * 6.5);
+          if (dropProgress === 0 && typeof BingoAudio !== 'undefined') {
+            BingoAudio.playBallDrop();
+          }
+          dropProgress = Math.min(1, dropProgress + clampedDt * 2.15);
+          if (dropProgress >= 1) {
+            const finished = dropBall;
+            const cb = drawResolveFn;
+            isDrawing = false;
+            dropBall = null;
+            drawResolveFn = null;
+            if (cb) cb(finished);
+          }
+        }
+      } else {
+        gateOpen = Math.max(0, gateOpen - clampedDt * 3.5);
+      }
+
+      return Math.abs(angVel) > 0.05 || maxSpeed > 18 || isDrawing || dragging || gateOpen > 0.02;
+    }
+
+    function drawBrassSegment(x1, y1, x2, y2, width) {
+      const grad = ctx.createLinearGradient(x1, y1, x2, y2);
+      grad.addColorStop(0, '#735621');
+      grad.addColorStop(0.42, '#d8bc78');
+      grad.addColorStop(0.75, '#9d7936');
+      grad.addColorStop(1, '#5e4418');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+
+    function drawBallSprite(x, y, radius, num, colKey, rot, highlight) {
+      const palette = COLUMN_COLORS[colKey] || COLUMN_COLORS.B;
+      ctx.save();
+      ctx.translate(x, y);
+
+      // Soft contact shadow
+      ctx.fillStyle = 'rgba(38, 34, 24, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(radius * 0.1, radius * 0.16, radius * 0.96, radius * 0.92, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ceramic sphere shading
+      const g = ctx.createRadialGradient(-radius * 0.32, -radius * 0.34, radius * 0.12, 0, 0, radius);
+      g.addColorStop(0, highlight ? '#fffaf0' : palette.light);
+      g.addColorStop(0.32, palette.base);
+      g.addColorStop(1, palette.dark);
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ivory number window
+      ctx.rotate(rot);
+      ctx.fillStyle = '#fbf8f0';
+      ctx.beginPath();
+      ctx.arc(radius * 0.04, 0, radius * 0.56, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (radius >= 8.2) {
+        ctx.fillStyle = '#242622';
+        ctx.font = `700 ${Math.round(radius * 0.72)}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(num), radius * 0.04, radius * 0.05);
+      }
+
+      // Specular glaze highlight
+      ctx.rotate(-rot);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+      ctx.beginPath();
+      ctx.ellipse(-radius * 0.34, -radius * 0.38, radius * 0.28, radius * 0.15, -0.65, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawWireHemisphere(front) {
+      const { cx, cy, r } = geom;
+      const ribs = 6;
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // Subtle equatorial hoops
+      for (let i = 0; i < ribs; i++) {
+        const phi = angle + (i * Math.PI) / ribs;
+        const depth = Math.sin(phi);
+        if (front && depth < 0) continue;
+        if (!front && depth >= 0) continue;
+        const rx = r;
+        const ry = Math.max(4, Math.abs(Math.cos(phi)) * r * 0.96);
+        const alpha = front ? 0.58 + depth * 0.38 : 0.24 + Math.abs(depth) * 0.16;
+        ctx.strokeStyle = front
+          ? `rgba(176, 138, 66, ${alpha.toFixed(2)})`
+          : `rgba(98, 73, 28, ${alpha.toFixed(2)})`;
+        ctx.lineWidth = front ? 2.1 : 1.45;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Rotating cross-meridian rings giving clear mechanical rotation cues
+      const spokeCount = 4;
+      for (let i = 0; i < spokeCount; i++) {
+        const theta = angle * 1.15 + (i * Math.PI) / spokeCount;
+        const s = Math.sin(theta);
+        const isFrontHalf = s >= 0;
+        if (front !== isFrontHalf) continue;
+        const mx = Math.cos(theta) * r * 0.99;
+        ctx.strokeStyle = front ? 'rgba(204, 169, 92, 0.72)' : 'rgba(92, 68, 25, 0.28)';
+        ctx.lineWidth = front ? 2.0 : 1.3;
+        ctx.beginPath();
+        ctx.moveTo(-mx, 0);
+        ctx.quadraticCurveTo(0, s * r * 0.85, mx, 0);
+        ctx.stroke();
+      }
+
+      // Main brass rim
+      if (front) {
+        const rimGrad = ctx.createLinearGradient(-r, -r, r, r);
+        rimGrad.addColorStop(0, '#e3c882');
+        rimGrad.addColorStop(0.28, '#9f7b37');
+        rimGrad.addColorStop(0.58, '#664a19');
+        rimGrad.addColorStop(0.84, '#d3b267');
+        rimGrad.addColorStop(1, '#7c5d24');
+        ctx.strokeStyle = rimGrad;
+        ctx.lineWidth = 4.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Outer fine highlight rim
+        ctx.strokeStyle = 'rgba(255, 245, 214, 0.48)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, r + 1.5, -Math.PI * 0.85, -Math.PI * 0.2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawFrame() {
+      if (destroyed) return;
+      ctx.clearRect(0, 0, cssW, cssH);
+      const { cx, cy, r, baseY } = geom;
+
+      // Grounded shadow beneath walnut stand
+      ctx.fillStyle = 'rgba(42, 34, 22, 0.13)';
+      ctx.beginPath();
+      ctx.ellipse(cx + 8, baseY + 12, r * 1.18, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rear brass exit chute track extending right/down toward resting dish
+      const chuteX1 = cx - r * 0.12;
+      const chuteY1 = cy + r * 0.92;
+      const chuteX2 = cx + r * 1.16;
+      const chuteY2 = baseY + 2;
+      drawBrassSegment(chuteX1, chuteY1, chuteX2, chuteY2, 7.5);
+      drawBrassSegment(chuteX1, chuteY1 + 5, chuteX2, chuteY2 + 5, 4);
+
+      // Rear A-frame stanchion leg
+      drawBrassSegment(cx - r * 0.72, baseY, cx, cy, 6.5);
+
+      // Soft depth cavity inside cage sphere
+      const backGlow = ctx.createRadialGradient(cx - r * 0.2, cy - r * 0.25, r * 0.1, cx, cy, r);
+      backGlow.addColorStop(0, 'rgba(255, 252, 244, 0.55)');
+      backGlow.addColorStop(0.75, 'rgba(218, 208, 188, 0.28)');
+      backGlow.addColorStop(1, 'rgba(130, 112, 82, 0.24)');
+      ctx.fillStyle = backGlow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Back brass wire mesh
+      drawWireHemisphere(false);
+
+      // Tumbling ceramic balls clipped inside drum
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, r - 2.5, 0, Math.PI * 2);
+      ctx.clip();
+      for (let i = 0; i < balls.length; i++) {
+        const b = balls[i];
+        drawBallSprite(cx + b.x, cy + b.y, geom.ballR, b.n, b.col, b.rot, false);
+      }
+      ctx.restore();
+
+      // Front brass wire mesh & outer rim
+      drawWireHemisphere(true);
+
+      // Bottom brass drop gate flap
+      ctx.save();
+      ctx.translate(cx, cy + r);
+      ctx.rotate(-gateOpen * 0.88);
+      drawBrassSegment(-16, 0, 16, 0, 5.5);
+      ctx.restore();
+
+      // Solid walnut plinth base
+      const bw = r * 2.15;
+      const bx = cx - bw * 0.45;
+      const bh = 16;
+      const baseGrad = ctx.createLinearGradient(0, baseY - 2, 0, baseY + bh);
+      baseGrad.addColorStop(0, '#7c5b40');
+      baseGrad.addColorStop(0.35, '#5f432e');
+      baseGrad.addColorStop(1, '#3e2a1b');
+      ctx.fillStyle = baseGrad;
+      ctx.beginPath();
+      ctx.roundRect(bx, baseY - 2, bw, bh, 5);
+      ctx.fill();
+      // Subtle top bevel sheen
+      ctx.strokeStyle = 'rgba(232, 206, 170, 0.35)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(bx + 6, baseY - 1);
+      ctx.lineTo(bx + bw - 6, baseY - 1);
+      ctx.stroke();
+
+      // Front A-frame stanchion leg
+      drawBrassSegment(cx + r * 0.72, baseY, cx, cy, 7.5);
+      // Brass foot plates
+      ctx.fillStyle = '#6f5121';
+      ctx.fillRect(cx - r * 0.72 - 7, baseY - 4, 14, 5);
+      ctx.fillRect(cx + r * 0.72 - 7, baseY - 4, 14, 5);
+
+      // Interactive brass crank arm & turned walnut handle knob
+      const crankAngle = angle * 1.4 - 0.5;
+      const armLen = r * 0.82;
+      const kx = cx + Math.cos(crankAngle) * armLen;
+      const ky = cy + Math.sin(crankAngle) * armLen;
+
+      // Subtle interactive cue halo when idle & balls remain
+      if (!activeSpin && !dragging && balls.length > 0) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(184, 64, 46, 0.25)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(kx, ky, 17, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      drawBrassSegment(cx, cy, kx, ky, 7);
+
+      // Axle hub rivet
+      const hubGrad = ctx.createRadialGradient(cx - 3, cy - 3, 2, cx, cy, 12);
+      hubGrad.addColorStop(0, '#f3dfa8');
+      hubGrad.addColorStop(0.6, '#a68038');
+      hubGrad.addColorStop(1, '#583f15');
+      ctx.fillStyle = hubGrad;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 11.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#473311';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Turned hardwood crank grip
+      const knobGrad = ctx.createRadialGradient(kx - 4, ky - 4, 2, kx, ky, 12.5);
+      knobGrad.addColorStop(0, '#b57b5a');
+      knobGrad.addColorStop(0.45, '#7c482e');
+      knobGrad.addColorStop(1, '#3e2114');
+      ctx.fillStyle = knobGrad;
+      ctx.beginPath();
+      ctx.arc(kx, ky, 11.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#d8bc78';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(kx, ky, 11.5, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Exiting ball rolling down chute during draw animation
+      if (dropBall && dropProgress > 0) {
+        const t = dropProgress;
+        const ease = 1 - Math.pow(1 - t, 2.2);
+        const ex = chuteX1 + (chuteX2 - chuteX1) * ease;
+        const arcLift = Math.sin(t * Math.PI) * 16;
+        const ey = chuteY1 + (chuteY2 - chuteY1) * ease - geom.ballR * 1.15 - arcLift * (1 - t);
+        const grow = geom.ballR * (1.1 + ease * 0.55);
+        drawBallSprite(ex, ey, grow, dropBall.n, dropBall.col, ease * Math.PI * 2, true);
+      }
+    }
+
+    function loop(ts) {
+      if (destroyed) return;
+      if (!lastTs) lastTs = ts;
+      const dt = (ts - lastTs) / 1000;
+      lastTs = ts;
+      const keepRunning = stepPhysics(dt);
+      drawFrame();
+      if (keepRunning) {
+        rafId = requestAnimationFrame(loop);
+      } else {
+        rafId = 0;
+        lastTs = 0;
+        activeSpin = false;
+        drawFrame();
+      }
+    }
+
+    function wake() {
+      if (destroyed || document.hidden) return;
+      if (!rafId) {
+        activeSpin = true;
+        lastTs = 0;
+        rafId = requestAnimationFrame(loop);
+      }
+    }
+
+    function pause() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+      lastTs = 0;
+      activeSpin = false;
+      dragging = false;
+    }
+
+    function pointerPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    function onPointerDown(e) {
+      if (isDrawing || balls.length === 0) return;
+      const p = pointerPos(e);
+      if (Math.hypot(p.x - geom.cx, p.y - geom.cy) > geom.r * 1.35) return;
+      dragging = true;
+      dragSpinAccum = 0;
+      lastPointerAngle = Math.atan2(p.y - geom.cy, p.x - geom.cx);
+      try { canvas.setPointerCapture(e.pointerId); } catch {}
+      wake();
+    }
+
+    function onPointerMove(e) {
+      if (!dragging) return;
+      const p = pointerPos(e);
+      const cur = Math.atan2(p.y - geom.cy, p.x - geom.cx);
+      let delta = cur - lastPointerAngle;
+      while (delta > Math.PI) delta -= Math.PI * 2;
+      while (delta < -Math.PI) delta += Math.PI * 2;
+      lastPointerAngle = cur;
+      angle += delta * 1.05;
+      angVel = Math.max(-14, Math.min(14, delta * 36));
+      dragSpinAccum += Math.abs(delta);
+      wake();
+    }
+
+    function onPointerUp(e) {
+      if (!dragging) return;
+      dragging = false;
+      try { canvas.releasePointerCapture(e.pointerId); } catch {}
+      // A meaningful crank drag (or deliberate tap on the cage) pulls the next ball
+      if (dragSpinAccum >= 0.45 && callbacks && typeof callbacks.onRequestDraw === 'function') {
+        callbacks.onRequestDraw();
+      } else if (dragSpinAccum < 0.08 && callbacks && typeof callbacks.onRequestDraw === 'function') {
+        callbacks.onRequestDraw();
+      }
+      wake();
+    }
+
+    function onVisibilityChange() {
+      if (document.hidden) pause();
+      else drawFrame();
+    }
+
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('pointerup', onPointerUp);
+    canvas.addEventListener('pointercancel', onPointerUp);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    function triggerDraw(ballNum, onLand) {
+      if (isDrawing) return false;
+      const col = colOf(ballNum);
+      const finishRemove = () => {
+        balls = balls.filter(b => b.n !== ballNum);
+        drawFrame();
+        if (onLand) onLand(ballNum);
+      };
+      if (prefersReduced() || document.hidden) {
+        angle += 1.4;
+        if (typeof BingoAudio !== 'undefined') BingoAudio.playBallDrop();
+        finishRemove();
+        return true;
+      }
+      isDrawing = true;
+      drawTimer = 0;
+      dropProgress = 0;
+      dropBall = { n: ballNum, col };
+      drawResolveFn = finishRemove;
+      // Remove from interior pool right as drop begins so counts match visually
+      balls = balls.filter(b => b.n !== ballNum);
+      angVel = Math.max(angVel, 7.5);
+      wake();
+      return true;
+    }
+
+    computeGeometry();
+    resize();
+
+    return {
+      syncBalls(remaining) {
+        seedBalls(remaining);
+        drawFrame();
+      },
+      triggerDraw,
+      resize,
+      pause,
+      isSpinning() {
+        return isDrawing;
+      },
+      destroy() {
+        destroyed = true;
+        pause();
+        canvas.removeEventListener('pointerdown', onPointerDown);
+        canvas.removeEventListener('pointermove', onPointerMove);
+        canvas.removeEventListener('pointerup', onPointerUp);
+        canvas.removeEventListener('pointercancel', onPointerUp);
+        document.removeEventListener('visibilitychange', onVisibilityChange);
+      }
+    };
+  }
+
+  return { create, colOf, COLUMN_COLORS };
+})();
+</script>
+<script>
+'use strict';
+
+// Pure Bingo logic helpers (also exported for unit tests in Node).
+const BingoCore = (() => {
+  const COLUMNS = ['B', 'I', 'N', 'G', 'O'];
+  const WIN_LINES = [
+    [0, 1, 2, 3, 4], [5, 6, 7, 8, 9], [10, 11, 12, 13, 14], [15, 16, 17, 18, 19], [20, 21, 22, 23, 24],
+    [0, 5, 10, 15, 20], [1, 6, 11, 16, 21], [2, 7, 12, 17, 22], [3, 8, 13, 18, 23], [4, 9, 14, 19, 24],
+    [0, 6, 12, 18, 24], [4, 8, 12, 16, 20]
+  ];
+
+  function colOf(n) {
+    if (n >= 1 && n <= 15) return 'B';
+    if (n >= 16 && n <= 30) return 'I';
+    if (n >= 31 && n <= 45) return 'N';
+    if (n >= 46 && n <= 60) return 'G';
+    if (n >= 61 && n <= 75) return 'O';
+    return '';
+  }
+
+  function shuffle(arr, rng = Math.random) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const tmp = out[i];
+      out[i] = out[j];
+      out[j] = tmp;
+    }
+    return out;
+  }
+
+  function generateCard(rng = Math.random) {
+    const cols = [];
+    for (let c = 0; c < 5; c++) {
+      const pool = [];
+      for (let k = 1; k <= 15; k++) pool.push(c * 15 + k);
+      cols.push(shuffle(pool, rng).slice(0, 5));
+    }
+    const cells = [];
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 5; c++) {
+        cells.push(r === 2 && c === 2 ? 0 : cols[c][r]);
+      }
+    }
+    const hex = Math.floor(rng() * 0xffff).toString(16).toUpperCase().padStart(4, '0');
+    return { cells, code: '#' + hex };
+  }
+
+  function isValidCard(cells) {
+    if (!Array.isArray(cells) || cells.length !== 25) return false;
+    const seen = new Set();
+    for (let r = 0; r < 5; r++) {
+      for (let c = 0; c < 5; c++) {
+        const idx = r * 5 + c;
+        const val = cells[idx];
+        if (idx === 12) {
+          if (val !== 0) return false;
+          continue;
+        }
+        const min = c * 15 + 1;
+        const max = c * 15 + 15;
+        if (!Number.isInteger(val) || val < min || val > max || seen.has(val)) return false;
+        seen.add(val);
+      }
+    }
+    return seen.size === 24;
+  }
+
+  function evaluateLines(stampedSet) {
+    const lines = [];
+    let reachCount = 0;
+    const lineCells = new Set();
+    for (const line of WIN_LINES) {
+      let hits = 0;
+      for (const idx of line) {
+        if (idx === 12 || stampedSet.has(idx)) hits++;
+      }
+      if (hits === 5) {
+        lines.push(line);
+        for (const idx of line) lineCells.add(idx);
+      } else if (hits === 4) {
+        reachCount++;
+      }
+    }
+    return { lines, lineCells, reachCount };
+  }
+
+  function sanitizeDrawn(arr) {
+    if (!Array.isArray(arr)) return [];
+    const seen = new Set();
+    const out = [];
+    for (const n of arr) {
+      if (Number.isInteger(n) && n >= 1 && n <= 75 && !seen.has(n)) {
+        seen.add(n);
+        out.push(n);
+      }
+    }
+    return out;
+  }
+
+  function pickNextBall(drawn, rng = Math.random) {
+    const used = new Set(drawn);
+    const pool = [];
+    for (let n = 1; n <= 75; n++) {
+      if (!used.has(n)) pool.push(n);
+    }
+    if (!pool.length) return null;
+    return pool[Math.floor(rng() * pool.length)];
+  }
+
+  function stampRotation(idx, code) {
+    let seed = 0;
+    const s = String(code || '#0000');
+    for (let i = 0; i < s.length; i++) seed = (seed * 31 + s.charCodeAt(i)) >>> 0;
+    return (((seed + idx * 97) % 23) - 11) + 'deg';
+  }
+
+  return {
+    COLUMNS,
+    WIN_LINES,
+    colOf,
+    shuffle,
+    generateCard,
+    isValidCard,
+    evaluateLines,
+    sanitizeDrawn,
+    pickNextBall,
+    stampRotation
+  };
+})();
+
+if (typeof module !== 'undefined' && typeof document === 'undefined') {
+  module.exports = BingoCore;
+}
+
+if (typeof document !== 'undefined') {
+  (() => {
+    const LANG_KEY = 'bingo-cage.language';
+    const STATE_KEY = 'bingo-cage.state';
+    const SCHEMA_VERSION = 1;
+    const el = id => document.getElementById(id);
+
+    const language = el('language');
+    const dialog = document.querySelector('dialog');
+    const crashBanner = el('crashBanner');
+    const toastEl = el('toast');
+
+    let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+    try { choice ||= matchLanguage(localStorage.getItem(LANG_KEY)); } catch {}
+
+    el('version').textContent = RELEASE;
+    language.add(new Option('', 'auto'));
+    for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+    function currentLang() {
+      return choice || detectLanguage(navigator.languages, navigator.language);
+    }
+
+    function t(key, vars) {
+      const dict = messages[currentLang()] || messages.en;
+      let str = dict[key] ?? messages.en[key] ?? key;
+      if (vars) {
+        for (const [k, v] of Object.entries(vars)) str = str.replaceAll('{' + k + '}', String(v));
+      }
+      return str;
+    }
+
+    function renderRichText(node, raw) {
+      node.textContent = '';
+      const parts = String(raw || '').split(/(\*\*[^*]+\*\*)/g);
+      for (const part of parts) {
+        if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+          const strong = document.createElement('strong');
+          strong.textContent = part.slice(2, -2);
+          node.append(strong);
+        } else if (part) {
+          node.append(document.createTextNode(part));
+        }
+      }
+    }
+
+    function readInitialModeFromHash() {
+      const raw = (location.hash || '').replace(/^#/, '');
+      if (!raw) return null;
+      const params = new URLSearchParams(raw);
+      const m = params.get('mode');
+      return m === 'cage' || m === 'card' ? m : null;
+    }
+
+    function defaultState() {
+      const fresh = BingoCore.generateCard();
+      return {
+        schemaVersion: SCHEMA_VERSION,
+        mode: 'cage',
+        sound: true,
+        drawn: [],
+        cardCells: fresh.cells,
+        cardCode: fresh.code,
+        stamped: [],
+        stampHistory: []
+      };
+    }
+
+    function loadState() {
+      const fallback = defaultState();
+      let raw = null;
+      try { raw = localStorage.getItem(STATE_KEY); } catch { return fallback; }
+      if (!raw) return fallback;
+      let parsed = null;
+      try { parsed = JSON.parse(raw); } catch { return fallback; }
+      if (!parsed || typeof parsed !== 'object') return fallback;
+
+      const drawn = BingoCore.sanitizeDrawn(parsed.drawn);
+      const validCard = BingoCore.isValidCard(parsed.cardCells);
+      const cardCells = validCard ? parsed.cardCells : fallback.cardCells;
+      const cardCode = validCard && typeof parsed.cardCode === 'string' && /^#[0-9A-Fa-f]{4}$/.test(parsed.cardCode)
+        ? parsed.cardCode.toUpperCase()
+        : fallback.cardCode;
+      const stamped = validCard && Array.isArray(parsed.stamped)
+        ? [...new Set(parsed.stamped.filter(i => Number.isInteger(i) && i >= 0 && i < 25 && i !== 12))]
+        : [];
+      const stampHistory = validCard && Array.isArray(parsed.stampHistory)
+        ? parsed.stampHistory.filter(i => Number.isInteger(i) && i >= 0 && i < 25 && i !== 12).slice(-100)
+        : [];
+      return {
+        schemaVersion: SCHEMA_VERSION,
+        mode: parsed.mode === 'card' ? 'card' : 'cage',
+        sound: typeof parsed.sound === 'boolean' ? parsed.sound : true,
+        drawn,
+        cardCells,
+        cardCode,
+        stamped,
+        stampHistory
+      };
+    }
+
+    const state = loadState();
+    const hashMode = readInitialModeFromHash();
+    if (hashMode) state.mode = hashMode;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STATE_KEY, JSON.stringify({
+          schemaVersion: SCHEMA_VERSION,
+          mode: state.mode,
+          sound: state.sound,
+          drawn: state.drawn,
+          cardCells: state.cardCells,
+          cardCode: state.cardCode,
+          stamped: state.stamped,
+          stampHistory: state.stampHistory.slice(-100)
+        }));
+      } catch {}
+    }
+
+    // Exported guard for site.js manual update checks.
+    window.bingoCanApplyUpdate = () => state.drawn.length === 0 && state.stamped.length === 0;
+
+    // Global error escape hatch so users never face a stuck white screen.
+    function showCrashBanner() {
+      if (crashBanner) crashBanner.hidden = false;
+    }
+    window.addEventListener('error', showCrashBanner);
+    window.addEventListener('unhandledrejection', showCrashBanner);
+    el('crashReload').onclick = () => history.go(0);
+
+    // Toast feedback (fixed overlay, never shifts layout).
+    let toastTimer = 0;
+    function showToast(text) {
+      clearTimeout(toastTimer);
+      toastEl.textContent = text;
+      toastEl.classList.add('is-visible');
+      toastEl.setAttribute('aria-hidden', 'false');
+      toastTimer = setTimeout(() => {
+        toastEl.classList.remove('is-visible');
+        toastEl.setAttribute('aria-hidden', 'true');
+      }, 1800);
+    }
+
+    // Two-tap confirm state machine with auto timeout.
+    const confirms = new Map();
+    function armConfirm(key, button, labelNode, confirmText, normalKey) {
+      const existing = confirms.get(key);
+      if (existing) {
+        clearTimeout(existing);
+        confirms.delete(key);
+        button.classList.remove('is-confirm');
+        labelNode.textContent = t(normalKey);
+        return true;
+      }
+      button.classList.add('is-confirm');
+      labelNode.textContent = confirmText;
+      const timer = setTimeout(() => {
+        confirms.delete(key);
+        button.classList.remove('is-confirm');
+        labelNode.textContent = t(normalKey);
+      }, 4000);
+      confirms.set(key, timer);
+      return false;
+    }
+    function clearConfirm(key, button, normalKey) {
+      const existing = confirms.get(key);
+      if (existing) {
+        clearTimeout(existing);
+        confirms.delete(key);
+      }
+      if (button) {
+        button.classList.remove('is-confirm');
+        const span = button.querySelector('span');
+        if (span) span.textContent = t(normalKey);
+      }
+    }
+
+    // Audio sync
+    BingoAudio.setEnabled(state.sound);
+    function syncSoundButtons() {
+      for (const id of ['cageSoundBtn', 'cardSoundBtn']) {
+        const btn = el(id);
+        if (!btn) continue;
+        btn.setAttribute('aria-pressed', state.sound ? 'true' : 'false');
+        btn.setAttribute('aria-label', state.sound ? t('soundOn') : t('soundOff'));
+        const onSvg = btn.querySelector('.snd-on');
+        const offSvg = btn.querySelector('.snd-off');
+        if (onSvg) onSvg.hidden = !state.sound;
+        if (offSvg) offSvg.hidden = state.sound;
+      }
+    }
+    function toggleSound() {
+      state.sound = !state.sound;
+      BingoAudio.setEnabled(state.sound);
+      if (state.sound) BingoAudio.playCrankTick();
+      syncSoundButtons();
+      saveState();
+      showToast(state.sound ? t('soundOn') : t('soundOff'));
+    }
+
+    // Build 1-75 master board DOM once and update classes in place (zero layout shift).
+    const lampNodes = new Map();
+    const boardEl = el('masterBoard');
+    for (let c = 0; c < 5; c++) {
+      const letter = BingoCore.COLUMNS[c];
+      const band = document.createElement('div');
+      band.className = 'board-band';
+      const head = document.createElement('div');
+      head.className = 'board-letter col-' + letter;
+      head.textContent = letter;
+      const lamps = document.createElement('div');
+      lamps.className = 'board-lamps';
+      for (let k = 1; k <= 15; k++) {
+        const num = c * 15 + k;
+        const lamp = document.createElement('div');
+        lamp.className = 'lamp col-' + letter;
+        lamp.textContent = String(num);
+        lamp.dataset.num = String(num);
+        lamp.setAttribute('aria-label', letter + ' ' + num);
+        lamps.append(lamp);
+        lampNodes.set(num, lamp);
+      }
+      band.append(head, lamps);
+      boardEl.append(band);
+    }
+
+    // Build fixed 5 recent-ball slots once.
+    const recentWrap = el('recentBalls');
+    const recentSlots = [];
+    for (let i = 0; i < 5; i++) {
+      const slot = document.createElement('div');
+      slot.className = 'mini-ball';
+      slot.textContent = '—';
+      recentWrap.append(slot);
+      recentSlots.push(slot);
+    }
+
+    // Build 25 personal card cells once.
+    const gridEl = el('bingoGrid');
+    const cardButtons = [];
+    for (let i = 0; i < 25; i++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'bingo-cell';
+      btn.dataset.idx = String(i);
+      const numSpan = document.createElement('span');
+      numSpan.className = 'cell-num';
+      const stamp = document.createElement('span');
+      stamp.className = 'ink-stamp';
+      stamp.setAttribute('aria-hidden', 'true');
+      btn.append(numSpan, stamp);
+      if (i === 12) {
+        btn.classList.add('is-free', 'is-stamped');
+        btn.setAttribute('aria-pressed', 'true');
+        btn.setAttribute('aria-disabled', 'true');
+        btn.onclick = () => {};
+      } else {
+        btn.onclick = () => toggleCardCell(i);
+      }
+      gridEl.append(btn);
+      cardButtons.push(btn);
+    }
+
+    // Cage renderer
+    const cage = BingoCageRenderer.create(el('cageCanvas'), {
+      onRequestDraw: () => drawNextBall()
+    });
+
+    function remainingPool() {
+      const used = new Set(state.drawn);
+      const out = [];
+      for (let n = 1; n <= 75; n++) {
+        if (!used.has(n)) out.push(n);
+      }
+      return out;
+    }
+
+    let lastRenderedBall = null;
+    function renderCage(popBall = false) {
+      const drawn = state.drawn;
+      const latest = drawn.length ? drawn[drawn.length - 1] : null;
+      const left = 75 - drawn.length;
+
+      el('drawnCount').textContent = String(drawn.length).padStart(2, '0') + ' / 75';
+      el('remainingCount').textContent = String(left);
+
+      const hero = el('currentBall');
+      hero.className = 'hero-ball';
+      if (latest === null) {
+        hero.classList.add('is-empty');
+        el('currentLetter').textContent = '—';
+        el('currentNumber').textContent = '--';
+        hero.setAttribute('aria-label', t('readyToDraw'));
+      } else {
+        const col = BingoCore.colOf(latest);
+        hero.classList.add('col-' + col);
+        el('currentLetter').textContent = col;
+        el('currentNumber').textContent = String(latest);
+        hero.setAttribute('aria-label', t('lastBallAria', { ball: col + ' ' + latest }));
+        if (popBall && latest !== lastRenderedBall) {
+          void hero.offsetWidth;
+          hero.classList.add('is-pop');
+        }
+      }
+      lastRenderedBall = latest;
+
+      const status = el('cageStatus');
+      if (cage.isSpinning()) status.textContent = t('spinning');
+      else if (left === 0) status.textContent = t('allDrawn');
+      else status.textContent = latest === null ? t('readyToDraw') : BingoCore.colOf(latest) + ' ' + latest;
+
+      const recent = drawn.slice(-5).reverse();
+      for (let i = 0; i < 5; i++) {
+        const slot = recentSlots[i];
+        slot.className = 'mini-ball';
+        if (i < recent.length) {
+          const n = recent[i];
+          const c = BingoCore.colOf(n);
+          slot.classList.add('is-filled', 'col-' + c);
+          slot.textContent = c + n;
+        } else {
+          slot.textContent = '—';
+        }
+      }
+
+      const calledSet = new Set(drawn);
+      for (const [num, lamp] of lampNodes.entries()) {
+        lamp.classList.toggle('is-called', calledSet.has(num));
+        lamp.classList.toggle('is-latest', num === latest);
+      }
+
+      const busy = cage.isSpinning();
+      el('drawBtn').disabled = busy || left === 0;
+      el('undoDrawBtn').disabled = busy || drawn.length === 0;
+      el('resetCageBtn').disabled = busy || drawn.length === 0;
+    }
+
+    function drawNextBall() {
+      if (cage.isSpinning()) return;
+      clearConfirm('resetCage', el('resetCageBtn'), 'newGame');
+      const next = BingoCore.pickNextBall(state.drawn);
+      if (next === null) {
+        renderCage();
+        return;
+      }
+      el('drawBtn').disabled = true;
+      el('undoDrawBtn').disabled = true;
+      el('resetCageBtn').disabled = true;
+      el('cageStatus').textContent = t('spinning');
+
+      cage.triggerDraw(next, landed => {
+        state.drawn.push(landed);
+        saveState();
+        renderCage(true);
+      });
+    }
+
+    function undoLastDraw() {
+      if (cage.isSpinning() || !state.drawn.length) return;
+      clearConfirm('resetCage', el('resetCageBtn'), 'newGame');
+      state.drawn.pop();
+      BingoAudio.playUnstamp();
+      saveState();
+      cage.syncBalls(remainingPool());
+      renderCage(false);
+    }
+
+    function resetCage() {
+      if (cage.isSpinning() || !state.drawn.length) return;
+      const btn = el('resetCageBtn');
+      const ok = armConfirm('resetCage', btn, btn.querySelector('span'), t('confirmReset'), 'newGame');
+      if (!ok) return;
+      state.drawn = [];
+      BingoAudio.playShuffle();
+      saveState();
+      cage.syncBalls(remainingPool());
+      renderCage(false);
+    }
+
+    // Personal Bingo Card rendering
+    let prevLineCount = 0;
+    function renderCard(checkNewBingo = false) {
+      const stampedSet = new Set(state.stamped);
+      const { lines, lineCells, reachCount } = BingoCore.evaluateLines(stampedSet);
+
+      el('cardCode').textContent = state.cardCode;
+      el('lineSummary').textContent = t('linesLabel', { n: lines.length });
+
+      const banner = el('bingoBanner');
+      const bannerText = el('bingoBannerText');
+      banner.className = 'bingo-banner';
+      if (lines.length > 0) {
+        banner.classList.add('is-bingo');
+        bannerText.textContent = t('bingoBanner', { n: lines.length });
+      } else if (reachCount > 0) {
+        banner.classList.add('is-reach');
+        bannerText.textContent = t('reachLabel', { n: reachCount });
+      } else {
+        bannerText.textContent = t('tapToStamp');
+      }
+
+      if (checkNewBingo && lines.length > prevLineCount) {
+        BingoAudio.playBingoChime();
+      }
+      prevLineCount = lines.length;
+
+      for (let i = 0; i < 25; i++) {
+        const btn = cardButtons[i];
+        const numSpan = btn.querySelector('.cell-num');
+        const val = state.cardCells[i];
+        const colIdx = i % 5;
+        const colLetter = BingoCore.COLUMNS[colIdx];
+        btn.style.setProperty('--stamp-rot', BingoCore.stampRotation(i, state.cardCode));
+        if (i === 12) {
+          numSpan.textContent = t('freeLabel');
+          btn.setAttribute('aria-label', t('freeLabel'));
+          btn.classList.toggle('is-in-line', lineCells.has(i));
+        } else {
+          numSpan.textContent = String(val);
+          const stamped = stampedSet.has(i);
+          btn.classList.toggle('is-stamped', stamped);
+          btn.classList.toggle('is-in-line', lineCells.has(i));
+          btn.setAttribute('aria-pressed', stamped ? 'true' : 'false');
+          btn.setAttribute('aria-label', t('cellAria', { col: colLetter, n: val }));
+        }
+      }
+
+      // Crisp SVG ink lines across completed rows/columns/diagonals
+      const svg = el('bingoLinesSvg');
+      svg.textContent = '';
+      for (const line of lines) {
+        const a = line[0];
+        const b = line[4];
+        const x1 = (a % 5) * 100 + 50;
+        const y1 = Math.floor(a / 5) * 100 + 50;
+        const x2 = (b % 5) * 100 + 50;
+        const y2 = Math.floor(b / 5) * 100 + 50;
+        const elLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        elLine.setAttribute('x1', String(x1));
+        elLine.setAttribute('y1', String(y1));
+        elLine.setAttribute('x2', String(x2));
+        elLine.setAttribute('y2', String(y2));
+        elLine.setAttribute('stroke', 'rgba(184, 64, 46, 0.44)');
+        elLine.setAttribute('stroke-width', '7');
+        elLine.setAttribute('stroke-linecap', 'round');
+        svg.append(elLine);
+      }
+
+      el('undoStampBtn').disabled = state.stampHistory.length === 0;
+      el('clearMarksBtn').disabled = state.stamped.length === 0;
+    }
+
+    function toggleCardCell(idx) {
+      if (idx === 12) return;
+      clearConfirm('clearMarks', el('clearMarksBtn'), 'clearMarks');
+      clearConfirm('newCard', el('newCardBtn'), 'newCard');
+      const pos = state.stamped.indexOf(idx);
+      if (pos >= 0) {
+        state.stamped.splice(pos, 1);
+        BingoAudio.playUnstamp();
+      } else {
+        state.stamped.push(idx);
+        BingoAudio.playStamp();
+      }
+      state.stampHistory.push(idx);
+      if (state.stampHistory.length > 100) state.stampHistory.shift();
+      saveState();
+      renderCard(true);
+    }
+
+    function undoStamp() {
+      if (!state.stampHistory.length) return;
+      clearConfirm('clearMarks', el('clearMarksBtn'), 'clearMarks');
+      clearConfirm('newCard', el('newCardBtn'), 'newCard');
+      const idx = state.stampHistory.pop();
+      const pos = state.stamped.indexOf(idx);
+      if (pos >= 0) state.stamped.splice(pos, 1);
+      else state.stamped.push(idx);
+      BingoAudio.playUnstamp();
+      saveState();
+      renderCard(false);
+    }
+
+    function clearCardMarks() {
+      if (!state.stamped.length) return;
+      clearConfirm('newCard', el('newCardBtn'), 'newCard');
+      const btn = el('clearMarksBtn');
+      if (!armConfirm('clearMarks', btn, btn.querySelector('span'), t('confirmClear'), 'clearMarks')) return;
+      state.stamped = [];
+      state.stampHistory = [];
+      BingoAudio.playShuffle();
+      saveState();
+      renderCard(false);
+    }
+
+    function createNewCard() {
+      clearConfirm('clearMarks', el('clearMarksBtn'), 'clearMarks');
+      if (state.stamped.length > 0) {
+        const btn = el('newCardBtn');
+        if (!armConfirm('newCard', btn, btn.querySelector('span'), t('confirmNewCard'), 'newCard')) return;
+      }
+      const fresh = BingoCore.generateCard();
+      state.cardCells = fresh.cells;
+      state.cardCode = fresh.code;
+      state.stamped = [];
+      state.stampHistory = [];
+      prevLineCount = 0;
+      BingoAudio.playShuffle();
+      saveState();
+      renderCard(false);
+    }
+
+    // Mode switching
+    function setMode(mode) {
+      state.mode = mode === 'card' ? 'card' : 'cage';
+      const isCage = state.mode === 'cage';
+      el('cagePanel').hidden = !isCage;
+      el('cardPanel').hidden = isCage;
+      el('modeCage').classList.toggle('is-active', isCage);
+      el('modeCard').classList.toggle('is-active', !isCage);
+      el('modeCage').setAttribute('aria-selected', isCage ? 'true' : 'false');
+      el('modeCard').setAttribute('aria-selected', isCage ? 'false' : 'true');
+      if (isCage) {
+        cage.resize();
+        cage.syncBalls(remainingPool());
+      } else {
+        cage.pause();
+      }
+      saveState();
+    }
+
+    // Share helper (R053: interactive party tool puts Share on main view).
+    async function shareCard(fromCardMode) {
+      let url = '';
+      if (location.protocol === 'file:') {
+        url = 'https://peterkuo.github.io/bingo-cage/#mode=card';
+      } else {
+        const u = new URL(location.href);
+        u.search = '';
+        u.hash = 'mode=card';
+        url = u.href;
+      }
+      const { lines } = BingoCore.evaluateLines(new Set(state.stamped));
+      const text = fromCardMode && lines.length > 0
+        ? t('shareTextBingo', { n: lines.length, code: state.cardCode })
+        : t('shareTextCard');
+      const title = t('appTitle');
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, text, url });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(url);
+          showToast(t('copiedLink'));
+          return;
+        }
+      } catch {}
+      showToast(t('shareFailed'));
+    }
+
+    function translate() {
+      const code = currentLang();
+      const dict = messages[code];
+      document.documentElement.lang = code;
+      document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+      document.title = dict.appTitle;
+      language.options[0].textContent = dict.auto;
+      language.value = choice || 'auto';
+      for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', dict[id]);
+      for (const node of document.querySelectorAll('[data-text]')) node.textContent = dict[node.dataset.text];
+      for (const node of document.querySelectorAll('[data-rich]')) renderRichText(node, dict[node.dataset.rich]);
+      const fb = el('feedback');
+      if (fb) {
+        const ver = typeof RELEASE === 'string' ? RELEASE : '';
+        const params = new URLSearchParams({ app: 'bingo-cage', v: ver, lang: code });
+        fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+      }
+      syncSoundButtons();
+      renderCage(false);
+      renderCard(false);
+    }
+
+    language.onchange = () => {
+      choice = matchLanguage(language.value);
+      try {
+        if (choice) localStorage.setItem(LANG_KEY, choice);
+        else localStorage.removeItem(LANG_KEY);
+      } catch {}
+      if (location.protocol !== 'file:') {
+        const url = new URL(location.href);
+        url.searchParams.delete('lang');
+        history.replaceState(null, '', url);
+      }
+      translate();
+    };
+
+    window.addEventListener('languagechange', () => { if (!choice) translate(); });
+
+    el('help').onclick = () => dialog.showModal();
+    el('close').onclick = () => dialog.close();
+    el('modeCage').onclick = () => setMode('cage');
+    el('modeCard').onclick = () => setMode('card');
+    el('drawBtn').onclick = () => drawNextBall();
+    el('undoDrawBtn').onclick = () => undoLastDraw();
+    el('cageSoundBtn').onclick = () => toggleSound();
+    el('cageShareBtn').onclick = () => shareCard(false);
+    el('resetCageBtn').onclick = () => resetCage();
+    el('undoStampBtn').onclick = () => undoStamp();
+    el('cardSoundBtn').onclick = () => toggleSound();
+    el('cardShareBtn').onclick = () => shareCard(true);
+    el('clearMarksBtn').onclick = () => clearCardMarks();
+    el('newCardBtn').onclick = () => createNewCard();
+
+    // Keyboard shortcuts (Space to draw in Cage mode, ? for Help, Esc closes dialog).
+    document.addEventListener('keydown', e => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+      const tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (e.key === '?' && !dialog.open) {
+        e.preventDefault();
+        dialog.showModal();
+        return;
+      }
+      if (e.key === ' ' && !dialog.open && state.mode === 'cage') {
+        if (tag === 'button') return;
+        e.preventDefault();
+        drawNextBall();
+      }
+    });
+
+    // ResizeObserver / resize keeps brass cage razor sharp on viewport changes.
+    let resizeRaf = 0;
+    window.addEventListener('resize', () => {
+      if (state.mode !== 'cage') return;
+      cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => cage.resize());
+    });
+
+    // Initial render
+    cage.syncBalls(remainingPool());
+    prevLineCount = BingoCore.evaluateLines(new Set(state.stamped)).lines.length;
+    translate();
+    setMode(state.mode);
+  })();
+}
+</script>
+</body>
+</html>
