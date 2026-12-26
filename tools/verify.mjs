@@ -388,3 +388,63 @@ test('bingo-cage core logic: card uniqueness, column ranges, 12-line detection, 
   assert.equal(core.pickNextBall(drawn, rng), null);
   assert.deepEqual(core.sanitizeDrawn([1, 1, 76, 0, 'x', 42, 75]), [1, 42, 75]);
 });
+
+test('cage state machine settles pending draw on pause/visibilitychange and ignores pointercancel', () => {
+  const listeners = new Map();
+  const docListeners = new Map();
+  let rafQueue = [];
+  let drawRequests = 0;
+  const fakeCtx = new Proxy({}, { get: () => () => ({ addColorStop() {} }) });
+  const fakeCanvas = {
+    width: 360,
+    height: 280,
+    getContext: () => fakeCtx,
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 360, height: 280 }),
+    addEventListener: (type, fn) => listeners.set(type, fn),
+    removeEventListener: (type) => listeners.delete(type),
+    setPointerCapture() {},
+    releasePointerCapture() {}
+  };
+  const fakeDoc = {
+    hidden: false,
+    addEventListener: (type, fn) => docListeners.set(type, fn),
+    removeEventListener: (type) => docListeners.delete(type)
+  };
+  const sandbox = {
+    window: { devicePixelRatio: 1 },
+    document: fakeDoc,
+    matchMedia: () => ({ matches: false }),
+    requestAnimationFrame: fn => { rafQueue.push(fn); return rafQueue.length; },
+    cancelAnimationFrame() {}
+  };
+  const renderer = runInNewContext(read('cage.js') + '\nBingoCageRenderer;', sandbox);
+  const cage = renderer.create(fakeCanvas, { onRequestDraw: () => drawRequests++ });
+  cage.syncBalls([1, 2, 3, 4, 5]);
+
+  // 1. Mid-animation pause (e.g., switching to Card mode) must settle the draw immediately
+  const landed = [];
+  cage.triggerDraw(3, n => landed.push(n));
+  assert.equal(cage.isSpinning(), true);
+  cage.pause();
+  assert.equal(cage.isSpinning(), false);
+  assert.deepEqual(landed, [3]);
+  // Calling pause() again must not double-invoke onLand
+  cage.pause();
+  assert.deepEqual(landed, [3]);
+
+  // 2. Mid-animation tab backgrounding (visibilitychange -> hidden) must also settle without lockup
+  cage.triggerDraw(4, n => landed.push(n));
+  assert.equal(cage.isSpinning(), true);
+  fakeDoc.hidden = true;
+  docListeners.get('visibilitychange')();
+  assert.equal(cage.isSpinning(), false);
+  assert.deepEqual(landed, [3, 4]);
+  fakeDoc.hidden = false;
+
+  // 3. pointercancel during touch scroll must NOT trigger a draw
+  listeners.get('pointerdown')({ clientX: 158, clientY: 118, pointerId: 1 });
+  listeners.get('pointercancel')({ clientX: 158, clientY: 118, pointerId: 1 });
+  assert.equal(drawRequests, 0);
+
+  cage.destroy();
+});

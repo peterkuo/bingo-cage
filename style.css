@@ -247,7 +247,7 @@ button:disabled {
   max-width: 380px;
   height: 215px;
   display: block;
-  touch-action: none;
+  touch-action: pan-y;
   cursor: grab;
   border-radius: 12px;
   background: radial-gradient(circle at 50% 42%, #fdfcf8 0%, #f1ecdf 100%);
@@ -475,6 +475,16 @@ button:disabled {
   text-overflow: ellipsis;
 }
 
+.btn-danger-soft {
+  color: #6b2419;
+  border-color: #d9c5bd;
+}
+
+.btn-danger-soft:hover:not(:disabled) {
+  background: #f5e5e1;
+  border-color: #cca59d;
+}
+
 .btn-tool.is-confirm {
   background: var(--accent);
   border-color: var(--accent);
@@ -483,6 +493,7 @@ button:disabled {
 
 .btn-danger-soft.is-confirm:hover:not(:disabled) {
   background: var(--accent-dark);
+  border-color: var(--accent-dark);
 }
 
 .btn-tool[aria-pressed="false"] {
@@ -793,21 +804,25 @@ button:disabled {
 
 .btn-new-card {
   grid-column: 1 / -1;
-  min-height: 48px;
-  font-size: 0.98rem;
+  flex-direction: row;
+  gap: 8px;
+  min-height: 46px;
+  font-size: 0.94rem;
   border-radius: 13px;
 }
 
 .btn-new-card.is-confirm {
-  background: #7c2317;
-  border-color: #7c2317;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fffaf5;
 }
 
-/* Toast (never shifts layout) */
+/* Toast (Top Layer popover + fixed fallback, never shifts layout) */
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  inset: auto auto max(18px, env(safe-area-inset-bottom, 0px)) 50%;
+  margin: 0;
+  border: 0;
   transform: translate(-50%, 10px);
   background: #252724;
   color: #fbf9f3;

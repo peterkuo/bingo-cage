@@ -70,7 +70,12 @@ const messages = {
     "helpShortcuts": "**Shortcuts & sound.** Press **Space** to draw in Cage Host mode, **?** for help, **Esc** to close dialogs, and **Ctrl+S / ⌘S** to save an offline copy. Silent phone switches and background tabs mute Web Audio.",
     "helpPrivacy": "**Offline & private.** Everything runs locally with zero server uploads. Your game history, stamps, and preferences stay in your browser storage only.",
     "crashMessage": "Something went wrong. Your view can be safely reloaded.",
-    "crashReload": "Reload"
+    "crashReload": "Reload",
+    "sendCard": "Send Card",
+    "confirmShort": "Sure?",
+    "confirmResetHint": "Tap again to start a new game",
+    "confirmClearHint": "Tap again to clear all stamps",
+    "confirmNewCardHint": "Tap again to replace with a new card"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -141,7 +146,12 @@ const messages = {
     "helpShortcuts": "**快捷鍵與音效。** 搖獎模式按 **Space** 抽球、**?** 開啟說明、**Esc** 關閉視窗、**Ctrl+S／⌘S** 另存單檔離線版。手機開啟靜音鍵或切到背景會自動暫停音效。",
     "helpPrivacy": "**離線與隱私。** 全程本機運算、零伺服器上傳。抽球歷史、印章標記與偏好設定只保留在你的裝置瀏覽器中。",
     "crashMessage": "畫面發生預期外錯誤，點此可安全重新載入。",
-    "crashReload": "重新載入"
+    "crashReload": "重新載入",
+    "sendCard": "發賓果卡",
+    "confirmShort": "確定？",
+    "confirmResetHint": "再按一次即可重開新局",
+    "confirmClearHint": "再按一次即可清除所有紅章",
+    "confirmNewCardHint": "再按一次即可更換全新賓果卡"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -212,7 +222,12 @@ const messages = {
     "helpShortcuts": "**快捷键与音效。** 摇奖模式按 **Space** 抽球、**?** 打开说明、**Esc** 关闭弹窗、**Ctrl+S／⌘S** 另存单文件离线版。静音或切到后台会自动暂停音效。",
     "helpPrivacy": "**离线与隐私。** 全程本地运行、零服务器上传。抽球历史、印章标记与偏好仅保存在当前浏览器中。",
     "crashMessage": "页面出现意外错误，点击即可安全重载。",
-    "crashReload": "重新加载"
+    "crashReload": "重新加载",
+    "sendCard": "发宾果卡",
+    "confirmShort": "确定？",
+    "confirmResetHint": "再按一次即可重开新局",
+    "confirmClearHint": "再按一次即可清除所有红章",
+    "confirmNewCardHint": "再按一次即可更换全新宾果卡"
   },
   "ja": {
     "name": "日本語",
@@ -283,7 +298,12 @@ const messages = {
     "helpShortcuts": "**ショートカットと音。** **Space** で抽選、**?** で説明、**Esc** で閉じ、**Ctrl+S / ⌘S** でオフライン HTML を保存できます。消音スイッチや背景タブでは音を止めます。",
     "helpPrivacy": "**オフラインとプライバシー。** すべて端末内で動作し、サーバーへ送信しません。履歴や押印はブラウザ内にのみ保存されます。",
     "crashMessage": "予期しないエラーが発生しました。安全に再読み込みできます。",
-    "crashReload": "再読み込み"
+    "crashReload": "再読み込み",
+    "sendCard": "カード配布",
+    "confirmShort": "確定?",
+    "confirmResetHint": "もう一度押すと新しいゲームを開始します",
+    "confirmClearHint": "もう一度押すとスタンプをすべて消去します",
+    "confirmNewCardHint": "もう一度押すと新しいカードに交換します"
   },
   "ko": {
     "name": "한국어",
@@ -354,7 +374,12 @@ const messages = {
     "helpShortcuts": "**단축키와 소리.** **Space** 추첨, **?** 도움말, **Esc** 닫기, **Ctrl+S / ⌘S** 오프라인 저장을 지원합니다.",
     "helpPrivacy": "**오프라인 및 개인정보.** 모든 데이터는 브라우저 안에만 저장되며 서버로 전송하지 않습니다.",
     "crashMessage": "예기치 않은 오류가 발생했습니다. 안전하게 새로고침할 수 있습니다.",
-    "crashReload": "새로고침"
+    "crashReload": "새로고침",
+    "sendCard": "카드 보내기",
+    "confirmShort": "확인?",
+    "confirmResetHint": "한 번 더 누르면 새 게임을 시작합니다",
+    "confirmClearHint": "한 번 더 누르면 모든 도장을 지웁니다",
+    "confirmNewCardHint": "한 번 더 누르면 새 카드로 바꿉니다"
   },
   "es": {
     "name": "Español",
@@ -425,7 +450,12 @@ const messages = {
     "helpShortcuts": "**Atajos y audio.** **Espacio** sortea, **?** abre ayuda, **Esc** cierra y **Ctrl+S / ⌘S** guarda copia sin conexión.",
     "helpPrivacy": "**Privacidad.** Todo funciona sin conexión en tu navegador; no se sube nada.",
     "crashMessage": "Ocurrió un error inesperado. Puedes recargar con seguridad.",
-    "crashReload": "Recargar"
+    "crashReload": "Recargar",
+    "sendCard": "Enviar cartón",
+    "confirmShort": "¿Seguro?",
+    "confirmResetHint": "Pulsa otra vez para iniciar una partida nueva",
+    "confirmClearHint": "Pulsa otra vez para borrar todas las marcas",
+    "confirmNewCardHint": "Pulsa otra vez para generar un cartón nuevo"
   },
   "pt": {
     "name": "Português",
@@ -496,7 +526,12 @@ const messages = {
     "helpShortcuts": "**Atalhos.** **Espaço** sorteia, **?** abre ajuda, **Esc** fecha e **Ctrl+S / ⌘S** salva versão offline.",
     "helpPrivacy": "**Privacidade.** Funciona totalmente offline no navegador, sem envio de dados.",
     "crashMessage": "Ocorreu um erro inesperado. Recarregue com segurança.",
-    "crashReload": "Recarregar"
+    "crashReload": "Recarregar",
+    "sendCard": "Enviar cartela",
+    "confirmShort": "Confirmar?",
+    "confirmResetHint": "Toque novamente para iniciar um novo jogo",
+    "confirmClearHint": "Toque novamente para limpar todas as marcas",
+    "confirmNewCardHint": "Toque novamente para gerar uma nova cartela"
   },
   "fr": {
     "name": "Français",
@@ -567,7 +602,12 @@ const messages = {
     "helpShortcuts": "**Raccourcis.** **Espace** tire, **?** ouvre l’aide, **Esc** ferme, **Ctrl+S / ⌘S** enregistre hors ligne.",
     "helpPrivacy": "**Confidentialité.** Tout reste localement dans votre navigateur sans envoi serveur.",
     "crashMessage": "Une erreur est survenue. Rechargez en toute sécurité.",
-    "crashReload": "Recharger"
+    "crashReload": "Recharger",
+    "sendCard": "Envoyer grille",
+    "confirmShort": "Sûr ?",
+    "confirmResetHint": "Appuyez encore pour lancer une nouvelle partie",
+    "confirmClearHint": "Appuyez encore pour effacer tous les tampons",
+    "confirmNewCardHint": "Appuyez encore pour changer de grille"
   },
   "de": {
     "name": "Deutsch",
@@ -638,7 +678,12 @@ const messages = {
     "helpShortcuts": "**Kürzel.** **Leertaste** zieht, **?** öffnet Hilfe, **Esc** schließt, **Ctrl+S / ⌘S** speichert offline.",
     "helpPrivacy": "**Datenschutz.** Alles bleibt lokal im Browser ohne Server-Upload.",
     "crashMessage": "Ein Fehler ist aufgetreten. Sicher neu laden.",
-    "crashReload": "Neu laden"
+    "crashReload": "Neu laden",
+    "sendCard": "Karte senden",
+    "confirmShort": "Sicher?",
+    "confirmResetHint": "Erneut tippen für ein neues Spiel",
+    "confirmClearHint": "Erneut tippen, um alle Stempel zu löschen",
+    "confirmNewCardHint": "Erneut tippen für eine neue Karte"
   },
   "it": {
     "name": "Italiano",
@@ -709,7 +754,12 @@ const messages = {
     "helpShortcuts": "**Tasti.** **Spazio** estrae, **?** guida, **Esc** chiude, **Ctrl+S / ⌘S** salva offline.",
     "helpPrivacy": "**Privacy.** Tutto resta nel browser, nessun invio al server.",
     "crashMessage": "Errore imprevisto. Ricarica in sicurezza.",
-    "crashReload": "Ricarica"
+    "crashReload": "Ricarica",
+    "sendCard": "Invia cartella",
+    "confirmShort": "Sicuro?",
+    "confirmResetHint": "Tocca ancora per iniziare una nuova partita",
+    "confirmClearHint": "Tocca ancora per cancellare tutti i timbri",
+    "confirmNewCardHint": "Tocca ancora per creare una nuova cartella"
   },
   "ru": {
     "name": "Русский",
@@ -780,7 +830,12 @@ const messages = {
     "helpShortcuts": "**Клавиши.** **Пробел** тянет шар, **?** справка, **Esc** закрыть, **Ctrl+S / ⌘S** сохранить офлайн.",
     "helpPrivacy": "**Приватность.** Всё хранится только локально в браузере.",
     "crashMessage": "Произошла ошибка. Перезагрузите страницу.",
-    "crashReload": "Перезагрузить"
+    "crashReload": "Перезагрузить",
+    "sendCard": "Выдать карту",
+    "confirmShort": "Точно?",
+    "confirmResetHint": "Нажмите ещё раз, чтобы начать заново",
+    "confirmClearHint": "Нажмите ещё раз, чтобы стереть все отметки",
+    "confirmNewCardHint": "Нажмите ещё раз, чтобы заменить карточку"
   },
   "tr": {
     "name": "Türkçe",
@@ -851,7 +906,12 @@ const messages = {
     "helpShortcuts": "**Kısayollar.** **Boşluk** çeker, **?** yardım, **Esc** kapatır, **Ctrl+S / ⌘S** çevrimdışı kaydeder.",
     "helpPrivacy": "**Gizlilik.** Her şey yalnızca tarayıcınızda yerel olarak saklanır.",
     "crashMessage": "Beklenmeyen bir hata oluştu. Güvenle yenileyin.",
-    "crashReload": "Yenile"
+    "crashReload": "Yenile",
+    "sendCard": "Kart gönder",
+    "confirmShort": "Emin mi?",
+    "confirmResetHint": "Yeni oyun başlatmak için tekrar dokunun",
+    "confirmClearHint": "Tüm damgaları silmek için tekrar dokunun",
+    "confirmNewCardHint": "Yeni kart oluşturmak için tekrar dokunun"
   },
   "ar": {
     "name": "العربية",
@@ -922,7 +982,12 @@ const messages = {
     "helpShortcuts": "**الاختصارات.** **Space** للسحب، **?** للمساعدة، **Esc** للإغلاق، **Ctrl+S / ⌘S** للحفظ دون اتصال.",
     "helpPrivacy": "**الخصوصية.** يعمل بالكامل محليًا دون رفع أي بيانات.",
     "crashMessage": "حدث خطأ غير متوقع. يمكنك إعادة التحميل بأمان.",
-    "crashReload": "إعادة تحميل"
+    "crashReload": "إعادة تحميل",
+    "sendCard": "إرسال بطاقة",
+    "confirmShort": "تأكيد؟",
+    "confirmResetHint": "اضغط مرة أخرى لبدء لعبة جديدة",
+    "confirmClearHint": "اضغط مرة أخرى لمسح جميع الأختام",
+    "confirmNewCardHint": "اضغط مرة أخرى لاستبدال البطاقة"
   },
   "hi": {
     "name": "हिन्दी",
@@ -993,7 +1058,12 @@ const messages = {
     "helpShortcuts": "**शॉर्टकट.** **Space** निकालें, **?** मदद, **Esc** बंद करें, **Ctrl+S / ⌘S** ऑफ़लाइन सेव करें।",
     "helpPrivacy": "**गोपनीयता.** सब कुछ आपके ब्राउज़र में स्थानीय रूप से रहता है।",
     "crashMessage": "कोई त्रुटि हुई। सुरक्षित रूप से रीलोड करें।",
-    "crashReload": "रीलोड करें"
+    "crashReload": "रीलोड करें",
+    "sendCard": "कार्ड भेजें",
+    "confirmShort": "पक्का?",
+    "confirmResetHint": "नया खेल शुरू करने के लिए फिर टैप करें",
+    "confirmClearHint": "सभी मुहरें हटाने के लिए फिर टैप करें",
+    "confirmNewCardHint": "नया कार्ड बनाने के लिए फिर टैप करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -1064,7 +1134,12 @@ const messages = {
     "helpShortcuts": "**শর্টকাট।** **Space** তুলুন, **?** সাহায্য, **Esc** বন্ধ, **Ctrl+S / ⌘S** অফলাইন সেভ।",
     "helpPrivacy": "**গোপনীয়তা।** সবকিছু কেবল আপনার ব্রাউজারেই থাকে।",
     "crashMessage": "একটি ত্রুটি ঘটেছে। নিরাপদে রিলোড করুন।",
-    "crashReload": "রিলোড"
+    "crashReload": "রিলোড",
+    "sendCard": "কার্ড পাঠান",
+    "confirmShort": "নিশ্চিত?",
+    "confirmResetHint": "নতুন খেলা শুরু করতে আবার ট্যাপ করুন",
+    "confirmClearHint": "সব সিল মুছতে আবার ট্যাপ করুন",
+    "confirmNewCardHint": "নতুন কার্ড নিতে আবার ট্যাপ করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1135,7 +1210,12 @@ const messages = {
     "helpShortcuts": "**Pintasan.** **Spasi** ambil bola, **?** bantuan, **Esc** tutup, **Ctrl+S / ⌘S** simpan offline.",
     "helpPrivacy": "**Privasi.** Semua tersimpan lokal di browser tanpa unggah ke server.",
     "crashMessage": "Terjadi kesalahan. Muat ulang dengan aman.",
-    "crashReload": "Muat ulang"
+    "crashReload": "Muat ulang",
+    "sendCard": "Kirim Kartu",
+    "confirmShort": "Yakin?",
+    "confirmResetHint": "Ketuk lagi untuk memulai permainan baru",
+    "confirmClearHint": "Ketuk lagi untuk menghapus semua cap",
+    "confirmNewCardHint": "Ketuk lagi untuk mengganti dengan kartu baru"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1206,7 +1286,12 @@ const messages = {
     "helpShortcuts": "**Phím tắt.** **Space** quay, **?** hướng dẫn, **Esc** đóng, **Ctrl+S / ⌘S** lưu ngoại tuyến.",
     "helpPrivacy": "**Quyền riêng tư.** Lưu cục bộ hoàn toàn trong trình duyệt.",
     "crashMessage": "Đã xảy ra lỗi. Tải lại an toàn.",
-    "crashReload": "Tải lại"
+    "crashReload": "Tải lại",
+    "sendCard": "Gửi thẻ",
+    "confirmShort": "Chắc?",
+    "confirmResetHint": "Chạm lần nữa để bắt đầu ván mới",
+    "confirmClearHint": "Chạm lần nữa để xóa tất cả dấu",
+    "confirmNewCardHint": "Chạm lần nữa để đổi thẻ mới"
   },
   "th": {
     "name": "ไทย",
@@ -1277,7 +1362,12 @@ const messages = {
     "helpShortcuts": "**คีย์ลัด.** **Space** สุ่ม, **?** วิธีใช้, **Esc** ปิด, **Ctrl+S / ⌘S** บันทึกออฟไลน์",
     "helpPrivacy": "**ความเป็นส่วนตัว.** ข้อมูลทั้งหมดเก็บไว้ในเบราว์เซอร์ของคุณเท่านั้น",
     "crashMessage": "เกิดข้อผิดพลาด โหลดใหม่ได้อย่างปลอดภัย",
-    "crashReload": "โหลดใหม่"
+    "crashReload": "โหลดใหม่",
+    "sendCard": "ส่งการ์ด",
+    "confirmShort": "แน่ใจ?",
+    "confirmResetHint": "แตะอีกครั้งเพื่อเริ่มเกมใหม่",
+    "confirmClearHint": "แตะอีกครั้งเพื่อล้างตราทั้งหมด",
+    "confirmNewCardHint": "แตะอีกครั้งเพื่อเปลี่ยนเป็นการ์ดใหม่"
   }
 };
 

@@ -264,22 +264,28 @@ if (typeof document !== 'undefined') {
     window.addEventListener('unhandledrejection', showCrashBanner);
     el('crashReload').onclick = () => history.go(0);
 
-    // Toast feedback (fixed overlay, never shifts layout).
+    // Toast feedback (Top Layer popover when supported, fixed overlay fallback, never shifts layout).
     let toastTimer = 0;
-    function showToast(text) {
+    function showToast(text, duration = 2200) {
       clearTimeout(toastTimer);
       toastEl.textContent = text;
+      if (typeof toastEl.showPopover === 'function') {
+        try { toastEl.showPopover(); } catch {}
+      }
       toastEl.classList.add('is-visible');
       toastEl.setAttribute('aria-hidden', 'false');
       toastTimer = setTimeout(() => {
         toastEl.classList.remove('is-visible');
         toastEl.setAttribute('aria-hidden', 'true');
-      }, 1800);
+        if (typeof toastEl.hidePopover === 'function') {
+          try { toastEl.hidePopover(); } catch {}
+        }
+      }, duration);
     }
 
-    // Two-tap confirm state machine with auto timeout.
+    // Two-tap confirm state machine with auto timeout and full Toast hint for narrow buttons.
     const confirms = new Map();
-    function armConfirm(key, button, labelNode, confirmText, normalKey) {
+    function armConfirm(key, button, labelNode, shortConfirmText, normalKey, toastHintText) {
       const existing = confirms.get(key);
       if (existing) {
         clearTimeout(existing);
@@ -289,7 +295,8 @@ if (typeof document !== 'undefined') {
         return true;
       }
       button.classList.add('is-confirm');
-      labelNode.textContent = confirmText;
+      labelNode.textContent = shortConfirmText;
+      if (toastHintText) showToast(toastHintText, 3200);
       const timer = setTimeout(() => {
         confirms.delete(key);
         button.classList.remove('is-confirm');
@@ -418,7 +425,6 @@ if (typeof document !== 'undefined') {
       const left = 75 - drawn.length;
 
       el('drawnCount').textContent = String(drawn.length).padStart(2, '0') + ' / 75';
-      el('remainingCount').textContent = String(left);
 
       const hero = el('currentBall');
       hero.className = 'hero-ball';
@@ -443,9 +449,10 @@ if (typeof document !== 'undefined') {
       const status = el('cageStatus');
       if (cage.isSpinning()) status.textContent = t('spinning');
       else if (left === 0) status.textContent = t('allDrawn');
-      else status.textContent = latest === null ? t('readyToDraw') : BingoCore.colOf(latest) + ' ' + latest;
+      else status.textContent = latest === null ? t('readyToDraw') : t('remainingLabel') + ' ' + left;
 
-      const recent = drawn.slice(-5).reverse();
+      // Show up to 5 previous balls (excluding the current hero ball to avoid duplication).
+      const recent = drawn.slice(0, -1).slice(-5).reverse();
       for (let i = 0; i < 5; i++) {
         const slot = recentSlots[i];
         slot.className = 'mini-ball';
@@ -504,7 +511,7 @@ if (typeof document !== 'undefined') {
     function resetCage() {
       if (cage.isSpinning() || !state.drawn.length) return;
       const btn = el('resetCageBtn');
-      const ok = armConfirm('resetCage', btn, btn.querySelector('span'), t('confirmReset'), 'newGame');
+      const ok = armConfirm('resetCage', btn, btn.querySelector('span'), t('confirmShort'), 'newGame', t('confirmResetHint'));
       if (!ok) return;
       state.drawn = [];
       BingoAudio.playShuffle();
@@ -561,21 +568,29 @@ if (typeof document !== 'undefined') {
         }
       }
 
-      // Crisp SVG ink lines across completed rows/columns/diagonals
+      // Crisp SVG ink lines across completed rows/columns/diagonals (aligned to actual cell centers)
       const svg = el('bingoLinesSvg');
       svg.textContent = '';
+      const gridRect = gridEl.getBoundingClientRect();
+      const useMeasured = gridRect.width > 0 && gridRect.height > 0;
+      const cellCenter = idx => {
+        if (useMeasured) {
+          const r = cardButtons[idx].getBoundingClientRect();
+          return {
+            x: ((r.left + r.width / 2 - gridRect.left) / gridRect.width) * 500,
+            y: ((r.top + r.height / 2 - gridRect.top) / gridRect.height) * 500
+          };
+        }
+        return { x: (idx % 5) * 100 + 50, y: Math.floor(idx / 5) * 100 + 50 };
+      };
       for (const line of lines) {
-        const a = line[0];
-        const b = line[4];
-        const x1 = (a % 5) * 100 + 50;
-        const y1 = Math.floor(a / 5) * 100 + 50;
-        const x2 = (b % 5) * 100 + 50;
-        const y2 = Math.floor(b / 5) * 100 + 50;
+        const p1 = cellCenter(line[0]);
+        const p2 = cellCenter(line[4]);
         const elLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        elLine.setAttribute('x1', String(x1));
-        elLine.setAttribute('y1', String(y1));
-        elLine.setAttribute('x2', String(x2));
-        elLine.setAttribute('y2', String(y2));
+        elLine.setAttribute('x1', p1.x.toFixed(1));
+        elLine.setAttribute('y1', p1.y.toFixed(1));
+        elLine.setAttribute('x2', p2.x.toFixed(1));
+        elLine.setAttribute('y2', p2.y.toFixed(1));
         elLine.setAttribute('stroke', 'rgba(184, 64, 46, 0.44)');
         elLine.setAttribute('stroke-width', '7');
         elLine.setAttribute('stroke-linecap', 'round');
@@ -621,7 +636,7 @@ if (typeof document !== 'undefined') {
       if (!state.stamped.length) return;
       clearConfirm('newCard', el('newCardBtn'), 'newCard');
       const btn = el('clearMarksBtn');
-      if (!armConfirm('clearMarks', btn, btn.querySelector('span'), t('confirmClear'), 'clearMarks')) return;
+      if (!armConfirm('clearMarks', btn, btn.querySelector('span'), t('confirmShort'), 'clearMarks', t('confirmClearHint'))) return;
       state.stamped = [];
       state.stampHistory = [];
       BingoAudio.playShuffle();
@@ -633,7 +648,7 @@ if (typeof document !== 'undefined') {
       clearConfirm('clearMarks', el('clearMarksBtn'), 'clearMarks');
       if (state.stamped.length > 0) {
         const btn = el('newCardBtn');
-        if (!armConfirm('newCard', btn, btn.querySelector('span'), t('confirmNewCard'), 'newCard')) return;
+        if (!armConfirm('newCard', btn, btn.querySelector('span'), t('confirmShort'), 'newCard', t('confirmNewCardHint'))) return;
       }
       const fresh = BingoCore.generateCard();
       state.cardCells = fresh.cells;

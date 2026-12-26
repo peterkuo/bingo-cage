@@ -261,7 +261,7 @@ button:disabled {
   max-width: 380px;
   height: 215px;
   display: block;
-  touch-action: none;
+  touch-action: pan-y;
   cursor: grab;
   border-radius: 12px;
   background: radial-gradient(circle at 50% 42%, #fdfcf8 0%, #f1ecdf 100%);
@@ -489,6 +489,16 @@ button:disabled {
   text-overflow: ellipsis;
 }
 
+.btn-danger-soft {
+  color: #6b2419;
+  border-color: #d9c5bd;
+}
+
+.btn-danger-soft:hover:not(:disabled) {
+  background: #f5e5e1;
+  border-color: #cca59d;
+}
+
 .btn-tool.is-confirm {
   background: var(--accent);
   border-color: var(--accent);
@@ -497,6 +507,7 @@ button:disabled {
 
 .btn-danger-soft.is-confirm:hover:not(:disabled) {
   background: var(--accent-dark);
+  border-color: var(--accent-dark);
 }
 
 .btn-tool[aria-pressed="false"] {
@@ -807,21 +818,25 @@ button:disabled {
 
 .btn-new-card {
   grid-column: 1 / -1;
-  min-height: 48px;
-  font-size: 0.98rem;
+  flex-direction: row;
+  gap: 8px;
+  min-height: 46px;
+  font-size: 0.94rem;
   border-radius: 13px;
 }
 
 .btn-new-card.is-confirm {
-  background: #7c2317;
-  border-color: #7c2317;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fffaf5;
 }
 
-/* Toast (never shifts layout) */
+/* Toast (Top Layer popover + fixed fallback, never shifts layout) */
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  inset: auto auto max(18px, env(safe-area-inset-bottom, 0px)) 50%;
+  margin: 0;
+  border: 0;
   transform: translate(-50%, 10px);
   background: #252724;
   color: #fbf9f3;
@@ -1103,7 +1118,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     <header class="topbar">
       <div class="brand-group">
         <strong id="appTitle" class="app-title" data-text="appTitle">Bingo Cage</strong>
-        <span class="version-line" dir="ltr"><span id="version">v001</span><span class="beta-tag"> · Beta</span><span class="byline"> by TaiOne</span></span>
+        <span class="version-line" dir="ltr"><span id="version">v002</span><span class="beta-tag"> · Beta</span><span class="byline"> by TaiOne</span></span>
       </div>
       <div class="topbar-controls">
         <select id="language" aria-label="Language"></select>
@@ -1147,10 +1162,6 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
               <span class="stat-label" data-text="drawnLabel">Drawn</span>
               <strong id="drawnCount" class="stat-val" dir="ltr">00 / 75</strong>
             </div>
-            <div class="stat-line">
-              <span class="stat-label" data-text="remainingLabel">Left</span>
-              <strong id="remainingCount" class="stat-val" dir="ltr">75</strong>
-            </div>
             <div id="cageStatus" class="cage-status" data-text="readyToDraw">Ready to draw</div>
           </div>
         </div>
@@ -1193,7 +1204,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
                 <polyline points="16 6 12 2 8 6"/>
                 <line x1="12" y1="2" x2="12" y2="15"/>
               </svg>
-              <span data-text="shareCardLink">Share</span>
+              <span data-text="sendCard">Send Card</span>
             </button>
             <button id="resetCageBtn" type="button" class="btn-tool btn-danger-soft">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1276,7 +1287,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
             </svg>
             <span data-text="clearMarks">Clear</span>
           </button>
-          <button id="newCardBtn" type="button" class="btn-primary btn-new-card">
+          <button id="newCardBtn" type="button" class="btn-tool btn-new-card btn-danger-soft">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="4" y="4" width="16" height="16" rx="2.5"/>
               <path d="M12 8v8M8 12h8"/>
@@ -1288,7 +1299,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     </section>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" aria-hidden="true"></div>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite" aria-hidden="true"></div>
 
   <dialog aria-labelledby="guide">
     <form method="dialog" class="dialog-head">
@@ -1335,7 +1346,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1410,7 +1421,12 @@ const messages = {
     "helpShortcuts": "**Shortcuts & sound.** Press **Space** to draw in Cage Host mode, **?** for help, **Esc** to close dialogs, and **Ctrl+S / ⌘S** to save an offline copy. Silent phone switches and background tabs mute Web Audio.",
     "helpPrivacy": "**Offline & private.** Everything runs locally with zero server uploads. Your game history, stamps, and preferences stay in your browser storage only.",
     "crashMessage": "Something went wrong. Your view can be safely reloaded.",
-    "crashReload": "Reload"
+    "crashReload": "Reload",
+    "sendCard": "Send Card",
+    "confirmShort": "Sure?",
+    "confirmResetHint": "Tap again to start a new game",
+    "confirmClearHint": "Tap again to clear all stamps",
+    "confirmNewCardHint": "Tap again to replace with a new card"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1481,7 +1497,12 @@ const messages = {
     "helpShortcuts": "**快捷鍵與音效。** 搖獎模式按 **Space** 抽球、**?** 開啟說明、**Esc** 關閉視窗、**Ctrl+S／⌘S** 另存單檔離線版。手機開啟靜音鍵或切到背景會自動暫停音效。",
     "helpPrivacy": "**離線與隱私。** 全程本機運算、零伺服器上傳。抽球歷史、印章標記與偏好設定只保留在你的裝置瀏覽器中。",
     "crashMessage": "畫面發生預期外錯誤，點此可安全重新載入。",
-    "crashReload": "重新載入"
+    "crashReload": "重新載入",
+    "sendCard": "發賓果卡",
+    "confirmShort": "確定？",
+    "confirmResetHint": "再按一次即可重開新局",
+    "confirmClearHint": "再按一次即可清除所有紅章",
+    "confirmNewCardHint": "再按一次即可更換全新賓果卡"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1552,7 +1573,12 @@ const messages = {
     "helpShortcuts": "**快捷键与音效。** 摇奖模式按 **Space** 抽球、**?** 打开说明、**Esc** 关闭弹窗、**Ctrl+S／⌘S** 另存单文件离线版。静音或切到后台会自动暂停音效。",
     "helpPrivacy": "**离线与隐私。** 全程本地运行、零服务器上传。抽球历史、印章标记与偏好仅保存在当前浏览器中。",
     "crashMessage": "页面出现意外错误，点击即可安全重载。",
-    "crashReload": "重新加载"
+    "crashReload": "重新加载",
+    "sendCard": "发宾果卡",
+    "confirmShort": "确定？",
+    "confirmResetHint": "再按一次即可重开新局",
+    "confirmClearHint": "再按一次即可清除所有红章",
+    "confirmNewCardHint": "再按一次即可更换全新宾果卡"
   },
   "ja": {
     "name": "日本語",
@@ -1623,7 +1649,12 @@ const messages = {
     "helpShortcuts": "**ショートカットと音。** **Space** で抽選、**?** で説明、**Esc** で閉じ、**Ctrl+S / ⌘S** でオフライン HTML を保存できます。消音スイッチや背景タブでは音を止めます。",
     "helpPrivacy": "**オフラインとプライバシー。** すべて端末内で動作し、サーバーへ送信しません。履歴や押印はブラウザ内にのみ保存されます。",
     "crashMessage": "予期しないエラーが発生しました。安全に再読み込みできます。",
-    "crashReload": "再読み込み"
+    "crashReload": "再読み込み",
+    "sendCard": "カード配布",
+    "confirmShort": "確定?",
+    "confirmResetHint": "もう一度押すと新しいゲームを開始します",
+    "confirmClearHint": "もう一度押すとスタンプをすべて消去します",
+    "confirmNewCardHint": "もう一度押すと新しいカードに交換します"
   },
   "ko": {
     "name": "한국어",
@@ -1694,7 +1725,12 @@ const messages = {
     "helpShortcuts": "**단축키와 소리.** **Space** 추첨, **?** 도움말, **Esc** 닫기, **Ctrl+S / ⌘S** 오프라인 저장을 지원합니다.",
     "helpPrivacy": "**오프라인 및 개인정보.** 모든 데이터는 브라우저 안에만 저장되며 서버로 전송하지 않습니다.",
     "crashMessage": "예기치 않은 오류가 발생했습니다. 안전하게 새로고침할 수 있습니다.",
-    "crashReload": "새로고침"
+    "crashReload": "새로고침",
+    "sendCard": "카드 보내기",
+    "confirmShort": "확인?",
+    "confirmResetHint": "한 번 더 누르면 새 게임을 시작합니다",
+    "confirmClearHint": "한 번 더 누르면 모든 도장을 지웁니다",
+    "confirmNewCardHint": "한 번 더 누르면 새 카드로 바꿉니다"
   },
   "es": {
     "name": "Español",
@@ -1765,7 +1801,12 @@ const messages = {
     "helpShortcuts": "**Atajos y audio.** **Espacio** sortea, **?** abre ayuda, **Esc** cierra y **Ctrl+S / ⌘S** guarda copia sin conexión.",
     "helpPrivacy": "**Privacidad.** Todo funciona sin conexión en tu navegador; no se sube nada.",
     "crashMessage": "Ocurrió un error inesperado. Puedes recargar con seguridad.",
-    "crashReload": "Recargar"
+    "crashReload": "Recargar",
+    "sendCard": "Enviar cartón",
+    "confirmShort": "¿Seguro?",
+    "confirmResetHint": "Pulsa otra vez para iniciar una partida nueva",
+    "confirmClearHint": "Pulsa otra vez para borrar todas las marcas",
+    "confirmNewCardHint": "Pulsa otra vez para generar un cartón nuevo"
   },
   "pt": {
     "name": "Português",
@@ -1836,7 +1877,12 @@ const messages = {
     "helpShortcuts": "**Atalhos.** **Espaço** sorteia, **?** abre ajuda, **Esc** fecha e **Ctrl+S / ⌘S** salva versão offline.",
     "helpPrivacy": "**Privacidade.** Funciona totalmente offline no navegador, sem envio de dados.",
     "crashMessage": "Ocorreu um erro inesperado. Recarregue com segurança.",
-    "crashReload": "Recarregar"
+    "crashReload": "Recarregar",
+    "sendCard": "Enviar cartela",
+    "confirmShort": "Confirmar?",
+    "confirmResetHint": "Toque novamente para iniciar um novo jogo",
+    "confirmClearHint": "Toque novamente para limpar todas as marcas",
+    "confirmNewCardHint": "Toque novamente para gerar uma nova cartela"
   },
   "fr": {
     "name": "Français",
@@ -1907,7 +1953,12 @@ const messages = {
     "helpShortcuts": "**Raccourcis.** **Espace** tire, **?** ouvre l’aide, **Esc** ferme, **Ctrl+S / ⌘S** enregistre hors ligne.",
     "helpPrivacy": "**Confidentialité.** Tout reste localement dans votre navigateur sans envoi serveur.",
     "crashMessage": "Une erreur est survenue. Rechargez en toute sécurité.",
-    "crashReload": "Recharger"
+    "crashReload": "Recharger",
+    "sendCard": "Envoyer grille",
+    "confirmShort": "Sûr ?",
+    "confirmResetHint": "Appuyez encore pour lancer une nouvelle partie",
+    "confirmClearHint": "Appuyez encore pour effacer tous les tampons",
+    "confirmNewCardHint": "Appuyez encore pour changer de grille"
   },
   "de": {
     "name": "Deutsch",
@@ -1978,7 +2029,12 @@ const messages = {
     "helpShortcuts": "**Kürzel.** **Leertaste** zieht, **?** öffnet Hilfe, **Esc** schließt, **Ctrl+S / ⌘S** speichert offline.",
     "helpPrivacy": "**Datenschutz.** Alles bleibt lokal im Browser ohne Server-Upload.",
     "crashMessage": "Ein Fehler ist aufgetreten. Sicher neu laden.",
-    "crashReload": "Neu laden"
+    "crashReload": "Neu laden",
+    "sendCard": "Karte senden",
+    "confirmShort": "Sicher?",
+    "confirmResetHint": "Erneut tippen für ein neues Spiel",
+    "confirmClearHint": "Erneut tippen, um alle Stempel zu löschen",
+    "confirmNewCardHint": "Erneut tippen für eine neue Karte"
   },
   "it": {
     "name": "Italiano",
@@ -2049,7 +2105,12 @@ const messages = {
     "helpShortcuts": "**Tasti.** **Spazio** estrae, **?** guida, **Esc** chiude, **Ctrl+S / ⌘S** salva offline.",
     "helpPrivacy": "**Privacy.** Tutto resta nel browser, nessun invio al server.",
     "crashMessage": "Errore imprevisto. Ricarica in sicurezza.",
-    "crashReload": "Ricarica"
+    "crashReload": "Ricarica",
+    "sendCard": "Invia cartella",
+    "confirmShort": "Sicuro?",
+    "confirmResetHint": "Tocca ancora per iniziare una nuova partita",
+    "confirmClearHint": "Tocca ancora per cancellare tutti i timbri",
+    "confirmNewCardHint": "Tocca ancora per creare una nuova cartella"
   },
   "ru": {
     "name": "Русский",
@@ -2120,7 +2181,12 @@ const messages = {
     "helpShortcuts": "**Клавиши.** **Пробел** тянет шар, **?** справка, **Esc** закрыть, **Ctrl+S / ⌘S** сохранить офлайн.",
     "helpPrivacy": "**Приватность.** Всё хранится только локально в браузере.",
     "crashMessage": "Произошла ошибка. Перезагрузите страницу.",
-    "crashReload": "Перезагрузить"
+    "crashReload": "Перезагрузить",
+    "sendCard": "Выдать карту",
+    "confirmShort": "Точно?",
+    "confirmResetHint": "Нажмите ещё раз, чтобы начать заново",
+    "confirmClearHint": "Нажмите ещё раз, чтобы стереть все отметки",
+    "confirmNewCardHint": "Нажмите ещё раз, чтобы заменить карточку"
   },
   "tr": {
     "name": "Türkçe",
@@ -2191,7 +2257,12 @@ const messages = {
     "helpShortcuts": "**Kısayollar.** **Boşluk** çeker, **?** yardım, **Esc** kapatır, **Ctrl+S / ⌘S** çevrimdışı kaydeder.",
     "helpPrivacy": "**Gizlilik.** Her şey yalnızca tarayıcınızda yerel olarak saklanır.",
     "crashMessage": "Beklenmeyen bir hata oluştu. Güvenle yenileyin.",
-    "crashReload": "Yenile"
+    "crashReload": "Yenile",
+    "sendCard": "Kart gönder",
+    "confirmShort": "Emin mi?",
+    "confirmResetHint": "Yeni oyun başlatmak için tekrar dokunun",
+    "confirmClearHint": "Tüm damgaları silmek için tekrar dokunun",
+    "confirmNewCardHint": "Yeni kart oluşturmak için tekrar dokunun"
   },
   "ar": {
     "name": "العربية",
@@ -2262,7 +2333,12 @@ const messages = {
     "helpShortcuts": "**الاختصارات.** **Space** للسحب، **?** للمساعدة، **Esc** للإغلاق، **Ctrl+S / ⌘S** للحفظ دون اتصال.",
     "helpPrivacy": "**الخصوصية.** يعمل بالكامل محليًا دون رفع أي بيانات.",
     "crashMessage": "حدث خطأ غير متوقع. يمكنك إعادة التحميل بأمان.",
-    "crashReload": "إعادة تحميل"
+    "crashReload": "إعادة تحميل",
+    "sendCard": "إرسال بطاقة",
+    "confirmShort": "تأكيد؟",
+    "confirmResetHint": "اضغط مرة أخرى لبدء لعبة جديدة",
+    "confirmClearHint": "اضغط مرة أخرى لمسح جميع الأختام",
+    "confirmNewCardHint": "اضغط مرة أخرى لاستبدال البطاقة"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2333,7 +2409,12 @@ const messages = {
     "helpShortcuts": "**शॉर्टकट.** **Space** निकालें, **?** मदद, **Esc** बंद करें, **Ctrl+S / ⌘S** ऑफ़लाइन सेव करें।",
     "helpPrivacy": "**गोपनीयता.** सब कुछ आपके ब्राउज़र में स्थानीय रूप से रहता है।",
     "crashMessage": "कोई त्रुटि हुई। सुरक्षित रूप से रीलोड करें।",
-    "crashReload": "रीलोड करें"
+    "crashReload": "रीलोड करें",
+    "sendCard": "कार्ड भेजें",
+    "confirmShort": "पक्का?",
+    "confirmResetHint": "नया खेल शुरू करने के लिए फिर टैप करें",
+    "confirmClearHint": "सभी मुहरें हटाने के लिए फिर टैप करें",
+    "confirmNewCardHint": "नया कार्ड बनाने के लिए फिर टैप करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -2404,7 +2485,12 @@ const messages = {
     "helpShortcuts": "**শর্টকাট।** **Space** তুলুন, **?** সাহায্য, **Esc** বন্ধ, **Ctrl+S / ⌘S** অফলাইন সেভ।",
     "helpPrivacy": "**গোপনীয়তা।** সবকিছু কেবল আপনার ব্রাউজারেই থাকে।",
     "crashMessage": "একটি ত্রুটি ঘটেছে। নিরাপদে রিলোড করুন।",
-    "crashReload": "রিলোড"
+    "crashReload": "রিলোড",
+    "sendCard": "কার্ড পাঠান",
+    "confirmShort": "নিশ্চিত?",
+    "confirmResetHint": "নতুন খেলা শুরু করতে আবার ট্যাপ করুন",
+    "confirmClearHint": "সব সিল মুছতে আবার ট্যাপ করুন",
+    "confirmNewCardHint": "নতুন কার্ড নিতে আবার ট্যাপ করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2475,7 +2561,12 @@ const messages = {
     "helpShortcuts": "**Pintasan.** **Spasi** ambil bola, **?** bantuan, **Esc** tutup, **Ctrl+S / ⌘S** simpan offline.",
     "helpPrivacy": "**Privasi.** Semua tersimpan lokal di browser tanpa unggah ke server.",
     "crashMessage": "Terjadi kesalahan. Muat ulang dengan aman.",
-    "crashReload": "Muat ulang"
+    "crashReload": "Muat ulang",
+    "sendCard": "Kirim Kartu",
+    "confirmShort": "Yakin?",
+    "confirmResetHint": "Ketuk lagi untuk memulai permainan baru",
+    "confirmClearHint": "Ketuk lagi untuk menghapus semua cap",
+    "confirmNewCardHint": "Ketuk lagi untuk mengganti dengan kartu baru"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -2546,7 +2637,12 @@ const messages = {
     "helpShortcuts": "**Phím tắt.** **Space** quay, **?** hướng dẫn, **Esc** đóng, **Ctrl+S / ⌘S** lưu ngoại tuyến.",
     "helpPrivacy": "**Quyền riêng tư.** Lưu cục bộ hoàn toàn trong trình duyệt.",
     "crashMessage": "Đã xảy ra lỗi. Tải lại an toàn.",
-    "crashReload": "Tải lại"
+    "crashReload": "Tải lại",
+    "sendCard": "Gửi thẻ",
+    "confirmShort": "Chắc?",
+    "confirmResetHint": "Chạm lần nữa để bắt đầu ván mới",
+    "confirmClearHint": "Chạm lần nữa để xóa tất cả dấu",
+    "confirmNewCardHint": "Chạm lần nữa để đổi thẻ mới"
   },
   "th": {
     "name": "ไทย",
@@ -2617,7 +2713,12 @@ const messages = {
     "helpShortcuts": "**คีย์ลัด.** **Space** สุ่ม, **?** วิธีใช้, **Esc** ปิด, **Ctrl+S / ⌘S** บันทึกออฟไลน์",
     "helpPrivacy": "**ความเป็นส่วนตัว.** ข้อมูลทั้งหมดเก็บไว้ในเบราว์เซอร์ของคุณเท่านั้น",
     "crashMessage": "เกิดข้อผิดพลาด โหลดใหม่ได้อย่างปลอดภัย",
-    "crashReload": "โหลดใหม่"
+    "crashReload": "โหลดใหม่",
+    "sendCard": "ส่งการ์ด",
+    "confirmShort": "แน่ใจ?",
+    "confirmResetHint": "แตะอีกครั้งเพื่อเริ่มเกมใหม่",
+    "confirmClearHint": "แตะอีกครั้งเพื่อล้างตราทั้งหมด",
+    "confirmNewCardHint": "แตะอีกครั้งเพื่อเปลี่ยนเป็นการ์ดใหม่"
   }
 };
 
@@ -2911,8 +3012,30 @@ const BingoCageRenderer = (() => {
 
     // Pointer drag crank state
     let dragging = false;
+    let startedOnKnob = false;
     let lastPointerAngle = 0;
     let dragSpinAccum = 0;
+
+    function knobPos() {
+      const crankAngle = angle * 1.4 - 0.5;
+      const armLen = geom.r * 0.82;
+      return {
+        x: geom.cx + Math.cos(crankAngle) * armLen,
+        y: geom.cy + Math.sin(crankAngle) * armLen
+      };
+    }
+
+    function settlePendingDraw() {
+      if (!isDrawing) return;
+      const cb = drawResolveFn;
+      isDrawing = false;
+      dropBall = null;
+      dropProgress = 0;
+      gateOpen = 0;
+      angVel = 0;
+      drawResolveFn = null;
+      if (cb) cb();
+    }
 
     const prefersReduced = () =>
       typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -3114,12 +3237,7 @@ const BingoCageRenderer = (() => {
           }
           dropProgress = Math.min(1, dropProgress + clampedDt * 2.15);
           if (dropProgress >= 1) {
-            const finished = dropBall;
-            const cb = drawResolveFn;
-            isDrawing = false;
-            dropBall = null;
-            drawResolveFn = null;
-            if (cb) cb(finished);
+            settlePendingDraw();
           }
         }
       } else {
@@ -3431,6 +3549,8 @@ const BingoCageRenderer = (() => {
       lastTs = 0;
       activeSpin = false;
       dragging = false;
+      startedOnKnob = false;
+      settlePendingDraw();
     }
 
     function pointerPos(e) {
@@ -3441,8 +3561,12 @@ const BingoCageRenderer = (() => {
     function onPointerDown(e) {
       if (isDrawing || balls.length === 0) return;
       const p = pointerPos(e);
-      if (Math.hypot(p.x - geom.cx, p.y - geom.cy) > geom.r * 1.35) return;
+      const knob = knobPos();
+      const onKnob = Math.hypot(p.x - knob.x, p.y - knob.y) <= 36;
+      const inCage = Math.hypot(p.x - geom.cx, p.y - geom.cy) <= geom.r * 1.15;
+      if (!onKnob && !inCage) return;
       dragging = true;
+      startedOnKnob = onKnob;
       dragSpinAccum = 0;
       lastPointerAngle = Math.atan2(p.y - geom.cy, p.x - geom.cx);
       try { canvas.setPointerCapture(e.pointerId); } catch {}
@@ -3465,15 +3589,22 @@ const BingoCageRenderer = (() => {
 
     function onPointerUp(e) {
       if (!dragging) return;
+      const wasOnKnob = startedOnKnob;
       dragging = false;
+      startedOnKnob = false;
       try { canvas.releasePointerCapture(e.pointerId); } catch {}
-      // A meaningful crank drag (or deliberate tap on the cage) pulls the next ball
-      if (dragSpinAccum >= 0.45 && callbacks && typeof callbacks.onRequestDraw === 'function') {
-        callbacks.onRequestDraw();
-      } else if (dragSpinAccum < 0.08 && callbacks && typeof callbacks.onRequestDraw === 'function') {
+      // Only a deliberate crank turn (>= 0.35 rad) or direct tap on the crank knob draws the next ball
+      if ((dragSpinAccum >= 0.35 || (wasOnKnob && dragSpinAccum < 0.12)) && callbacks && typeof callbacks.onRequestDraw === 'function') {
         callbacks.onRequestDraw();
       }
       wake();
+    }
+
+    function onPointerCancel(e) {
+      if (!dragging) return;
+      dragging = false;
+      startedOnKnob = false;
+      try { canvas.releasePointerCapture(e.pointerId); } catch {}
     }
 
     function onVisibilityChange() {
@@ -3484,7 +3615,7 @@ const BingoCageRenderer = (() => {
     canvas.addEventListener('pointerdown', onPointerDown);
     canvas.addEventListener('pointermove', onPointerMove);
     canvas.addEventListener('pointerup', onPointerUp);
-    canvas.addEventListener('pointercancel', onPointerUp);
+    canvas.addEventListener('pointercancel', onPointerCancel);
     document.addEventListener('visibilitychange', onVisibilityChange);
 
     function triggerDraw(ballNum, onLand) {
@@ -3533,7 +3664,7 @@ const BingoCageRenderer = (() => {
         canvas.removeEventListener('pointerdown', onPointerDown);
         canvas.removeEventListener('pointermove', onPointerMove);
         canvas.removeEventListener('pointerup', onPointerUp);
-        canvas.removeEventListener('pointercancel', onPointerUp);
+        canvas.removeEventListener('pointercancel', onPointerCancel);
         document.removeEventListener('visibilitychange', onVisibilityChange);
       }
     };
@@ -3541,6 +3672,10 @@ const BingoCageRenderer = (() => {
 
   return { create, colOf, COLUMN_COLORS };
 })();
+
+if (typeof module !== 'undefined' && typeof document === 'undefined') {
+  module.exports = BingoCageRenderer;
+}
 </script>
 <script>
 'use strict';
@@ -3809,22 +3944,28 @@ if (typeof document !== 'undefined') {
     window.addEventListener('unhandledrejection', showCrashBanner);
     el('crashReload').onclick = () => history.go(0);
 
-    // Toast feedback (fixed overlay, never shifts layout).
+    // Toast feedback (Top Layer popover when supported, fixed overlay fallback, never shifts layout).
     let toastTimer = 0;
-    function showToast(text) {
+    function showToast(text, duration = 2200) {
       clearTimeout(toastTimer);
       toastEl.textContent = text;
+      if (typeof toastEl.showPopover === 'function') {
+        try { toastEl.showPopover(); } catch {}
+      }
       toastEl.classList.add('is-visible');
       toastEl.setAttribute('aria-hidden', 'false');
       toastTimer = setTimeout(() => {
         toastEl.classList.remove('is-visible');
         toastEl.setAttribute('aria-hidden', 'true');
-      }, 1800);
+        if (typeof toastEl.hidePopover === 'function') {
+          try { toastEl.hidePopover(); } catch {}
+        }
+      }, duration);
     }
 
-    // Two-tap confirm state machine with auto timeout.
+    // Two-tap confirm state machine with auto timeout and full Toast hint for narrow buttons.
     const confirms = new Map();
-    function armConfirm(key, button, labelNode, confirmText, normalKey) {
+    function armConfirm(key, button, labelNode, shortConfirmText, normalKey, toastHintText) {
       const existing = confirms.get(key);
       if (existing) {
         clearTimeout(existing);
@@ -3834,7 +3975,8 @@ if (typeof document !== 'undefined') {
         return true;
       }
       button.classList.add('is-confirm');
-      labelNode.textContent = confirmText;
+      labelNode.textContent = shortConfirmText;
+      if (toastHintText) showToast(toastHintText, 3200);
       const timer = setTimeout(() => {
         confirms.delete(key);
         button.classList.remove('is-confirm');
@@ -3963,7 +4105,6 @@ if (typeof document !== 'undefined') {
       const left = 75 - drawn.length;
 
       el('drawnCount').textContent = String(drawn.length).padStart(2, '0') + ' / 75';
-      el('remainingCount').textContent = String(left);
 
       const hero = el('currentBall');
       hero.className = 'hero-ball';
@@ -3988,9 +4129,10 @@ if (typeof document !== 'undefined') {
       const status = el('cageStatus');
       if (cage.isSpinning()) status.textContent = t('spinning');
       else if (left === 0) status.textContent = t('allDrawn');
-      else status.textContent = latest === null ? t('readyToDraw') : BingoCore.colOf(latest) + ' ' + latest;
+      else status.textContent = latest === null ? t('readyToDraw') : t('remainingLabel') + ' ' + left;
 
-      const recent = drawn.slice(-5).reverse();
+      // Show up to 5 previous balls (excluding the current hero ball to avoid duplication).
+      const recent = drawn.slice(0, -1).slice(-5).reverse();
       for (let i = 0; i < 5; i++) {
         const slot = recentSlots[i];
         slot.className = 'mini-ball';
@@ -4049,7 +4191,7 @@ if (typeof document !== 'undefined') {
     function resetCage() {
       if (cage.isSpinning() || !state.drawn.length) return;
       const btn = el('resetCageBtn');
-      const ok = armConfirm('resetCage', btn, btn.querySelector('span'), t('confirmReset'), 'newGame');
+      const ok = armConfirm('resetCage', btn, btn.querySelector('span'), t('confirmShort'), 'newGame', t('confirmResetHint'));
       if (!ok) return;
       state.drawn = [];
       BingoAudio.playShuffle();
@@ -4106,21 +4248,29 @@ if (typeof document !== 'undefined') {
         }
       }
 
-      // Crisp SVG ink lines across completed rows/columns/diagonals
+      // Crisp SVG ink lines across completed rows/columns/diagonals (aligned to actual cell centers)
       const svg = el('bingoLinesSvg');
       svg.textContent = '';
+      const gridRect = gridEl.getBoundingClientRect();
+      const useMeasured = gridRect.width > 0 && gridRect.height > 0;
+      const cellCenter = idx => {
+        if (useMeasured) {
+          const r = cardButtons[idx].getBoundingClientRect();
+          return {
+            x: ((r.left + r.width / 2 - gridRect.left) / gridRect.width) * 500,
+            y: ((r.top + r.height / 2 - gridRect.top) / gridRect.height) * 500
+          };
+        }
+        return { x: (idx % 5) * 100 + 50, y: Math.floor(idx / 5) * 100 + 50 };
+      };
       for (const line of lines) {
-        const a = line[0];
-        const b = line[4];
-        const x1 = (a % 5) * 100 + 50;
-        const y1 = Math.floor(a / 5) * 100 + 50;
-        const x2 = (b % 5) * 100 + 50;
-        const y2 = Math.floor(b / 5) * 100 + 50;
+        const p1 = cellCenter(line[0]);
+        const p2 = cellCenter(line[4]);
         const elLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        elLine.setAttribute('x1', String(x1));
-        elLine.setAttribute('y1', String(y1));
-        elLine.setAttribute('x2', String(x2));
-        elLine.setAttribute('y2', String(y2));
+        elLine.setAttribute('x1', p1.x.toFixed(1));
+        elLine.setAttribute('y1', p1.y.toFixed(1));
+        elLine.setAttribute('x2', p2.x.toFixed(1));
+        elLine.setAttribute('y2', p2.y.toFixed(1));
         elLine.setAttribute('stroke', 'rgba(184, 64, 46, 0.44)');
         elLine.setAttribute('stroke-width', '7');
         elLine.setAttribute('stroke-linecap', 'round');
@@ -4166,7 +4316,7 @@ if (typeof document !== 'undefined') {
       if (!state.stamped.length) return;
       clearConfirm('newCard', el('newCardBtn'), 'newCard');
       const btn = el('clearMarksBtn');
-      if (!armConfirm('clearMarks', btn, btn.querySelector('span'), t('confirmClear'), 'clearMarks')) return;
+      if (!armConfirm('clearMarks', btn, btn.querySelector('span'), t('confirmShort'), 'clearMarks', t('confirmClearHint'))) return;
       state.stamped = [];
       state.stampHistory = [];
       BingoAudio.playShuffle();
@@ -4178,7 +4328,7 @@ if (typeof document !== 'undefined') {
       clearConfirm('clearMarks', el('clearMarksBtn'), 'clearMarks');
       if (state.stamped.length > 0) {
         const btn = el('newCardBtn');
-        if (!armConfirm('newCard', btn, btn.querySelector('span'), t('confirmNewCard'), 'newCard')) return;
+        if (!armConfirm('newCard', btn, btn.querySelector('span'), t('confirmShort'), 'newCard', t('confirmNewCardHint'))) return;
       }
       const fresh = BingoCore.generateCard();
       state.cardCells = fresh.cells;

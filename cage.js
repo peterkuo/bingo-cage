@@ -56,8 +56,30 @@ const BingoCageRenderer = (() => {
 
     // Pointer drag crank state
     let dragging = false;
+    let startedOnKnob = false;
     let lastPointerAngle = 0;
     let dragSpinAccum = 0;
+
+    function knobPos() {
+      const crankAngle = angle * 1.4 - 0.5;
+      const armLen = geom.r * 0.82;
+      return {
+        x: geom.cx + Math.cos(crankAngle) * armLen,
+        y: geom.cy + Math.sin(crankAngle) * armLen
+      };
+    }
+
+    function settlePendingDraw() {
+      if (!isDrawing) return;
+      const cb = drawResolveFn;
+      isDrawing = false;
+      dropBall = null;
+      dropProgress = 0;
+      gateOpen = 0;
+      angVel = 0;
+      drawResolveFn = null;
+      if (cb) cb();
+    }
 
     const prefersReduced = () =>
       typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -259,12 +281,7 @@ const BingoCageRenderer = (() => {
           }
           dropProgress = Math.min(1, dropProgress + clampedDt * 2.15);
           if (dropProgress >= 1) {
-            const finished = dropBall;
-            const cb = drawResolveFn;
-            isDrawing = false;
-            dropBall = null;
-            drawResolveFn = null;
-            if (cb) cb(finished);
+            settlePendingDraw();
           }
         }
       } else {
@@ -576,6 +593,8 @@ const BingoCageRenderer = (() => {
       lastTs = 0;
       activeSpin = false;
       dragging = false;
+      startedOnKnob = false;
+      settlePendingDraw();
     }
 
     function pointerPos(e) {
@@ -586,8 +605,12 @@ const BingoCageRenderer = (() => {
     function onPointerDown(e) {
       if (isDrawing || balls.length === 0) return;
       const p = pointerPos(e);
-      if (Math.hypot(p.x - geom.cx, p.y - geom.cy) > geom.r * 1.35) return;
+      const knob = knobPos();
+      const onKnob = Math.hypot(p.x - knob.x, p.y - knob.y) <= 36;
+      const inCage = Math.hypot(p.x - geom.cx, p.y - geom.cy) <= geom.r * 1.15;
+      if (!onKnob && !inCage) return;
       dragging = true;
+      startedOnKnob = onKnob;
       dragSpinAccum = 0;
       lastPointerAngle = Math.atan2(p.y - geom.cy, p.x - geom.cx);
       try { canvas.setPointerCapture(e.pointerId); } catch {}
@@ -610,15 +633,22 @@ const BingoCageRenderer = (() => {
 
     function onPointerUp(e) {
       if (!dragging) return;
+      const wasOnKnob = startedOnKnob;
       dragging = false;
+      startedOnKnob = false;
       try { canvas.releasePointerCapture(e.pointerId); } catch {}
-      // A meaningful crank drag (or deliberate tap on the cage) pulls the next ball
-      if (dragSpinAccum >= 0.45 && callbacks && typeof callbacks.onRequestDraw === 'function') {
-        callbacks.onRequestDraw();
-      } else if (dragSpinAccum < 0.08 && callbacks && typeof callbacks.onRequestDraw === 'function') {
+      // Only a deliberate crank turn (>= 0.35 rad) or direct tap on the crank knob draws the next ball
+      if ((dragSpinAccum >= 0.35 || (wasOnKnob && dragSpinAccum < 0.12)) && callbacks && typeof callbacks.onRequestDraw === 'function') {
         callbacks.onRequestDraw();
       }
       wake();
+    }
+
+    function onPointerCancel(e) {
+      if (!dragging) return;
+      dragging = false;
+      startedOnKnob = false;
+      try { canvas.releasePointerCapture(e.pointerId); } catch {}
     }
 
     function onVisibilityChange() {
@@ -629,7 +659,7 @@ const BingoCageRenderer = (() => {
     canvas.addEventListener('pointerdown', onPointerDown);
     canvas.addEventListener('pointermove', onPointerMove);
     canvas.addEventListener('pointerup', onPointerUp);
-    canvas.addEventListener('pointercancel', onPointerUp);
+    canvas.addEventListener('pointercancel', onPointerCancel);
     document.addEventListener('visibilitychange', onVisibilityChange);
 
     function triggerDraw(ballNum, onLand) {
@@ -678,7 +708,7 @@ const BingoCageRenderer = (() => {
         canvas.removeEventListener('pointerdown', onPointerDown);
         canvas.removeEventListener('pointermove', onPointerMove);
         canvas.removeEventListener('pointerup', onPointerUp);
-        canvas.removeEventListener('pointercancel', onPointerUp);
+        canvas.removeEventListener('pointercancel', onPointerCancel);
         document.removeEventListener('visibilitychange', onVisibilityChange);
       }
     };
@@ -686,3 +716,7 @@ const BingoCageRenderer = (() => {
 
   return { create, colOf, COLUMN_COLORS };
 })();
+
+if (typeof module !== 'undefined' && typeof document === 'undefined') {
+  module.exports = BingoCageRenderer;
+}
