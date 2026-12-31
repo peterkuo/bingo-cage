@@ -75,7 +75,8 @@ const messages = {
     "confirmShort": "Sure?",
     "confirmResetHint": "Tap again to start a new game",
     "confirmClearHint": "Tap again to clear all stamps",
-    "confirmNewCardHint": "Tap again to replace with a new card"
+    "confirmNewCardHint": "Tap again to replace with a new card",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -151,7 +152,8 @@ const messages = {
     "confirmShort": "確定？",
     "confirmResetHint": "再按一次即可重開新局",
     "confirmClearHint": "再按一次即可清除所有紅章",
-    "confirmNewCardHint": "再按一次即可更換全新賓果卡"
+    "confirmNewCardHint": "再按一次即可更換全新賓果卡",
+    "shareApp": "分享這個 App"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -227,7 +229,8 @@ const messages = {
     "confirmShort": "确定？",
     "confirmResetHint": "再按一次即可重开新局",
     "confirmClearHint": "再按一次即可清除所有红章",
-    "confirmNewCardHint": "再按一次即可更换全新宾果卡"
+    "confirmNewCardHint": "再按一次即可更换全新宾果卡",
+    "shareApp": "分享这个 App"
   },
   "ja": {
     "name": "日本語",
@@ -303,7 +306,8 @@ const messages = {
     "confirmShort": "確定?",
     "confirmResetHint": "もう一度押すと新しいゲームを開始します",
     "confirmClearHint": "もう一度押すとスタンプをすべて消去します",
-    "confirmNewCardHint": "もう一度押すと新しいカードに交換します"
+    "confirmNewCardHint": "もう一度押すと新しいカードに交換します",
+    "shareApp": "このアプリを共有"
   },
   "ko": {
     "name": "한국어",
@@ -379,7 +383,8 @@ const messages = {
     "confirmShort": "확인?",
     "confirmResetHint": "한 번 더 누르면 새 게임을 시작합니다",
     "confirmClearHint": "한 번 더 누르면 모든 도장을 지웁니다",
-    "confirmNewCardHint": "한 번 더 누르면 새 카드로 바꿉니다"
+    "confirmNewCardHint": "한 번 더 누르면 새 카드로 바꿉니다",
+    "shareApp": "이 앱 공유하기"
   },
   "es": {
     "name": "Español",
@@ -455,7 +460,8 @@ const messages = {
     "confirmShort": "¿Seguro?",
     "confirmResetHint": "Pulsa otra vez para iniciar una partida nueva",
     "confirmClearHint": "Pulsa otra vez para borrar todas las marcas",
-    "confirmNewCardHint": "Pulsa otra vez para generar un cartón nuevo"
+    "confirmNewCardHint": "Pulsa otra vez para generar un cartón nuevo",
+    "shareApp": "Compartir esta app"
   },
   "pt": {
     "name": "Português",
@@ -531,7 +537,8 @@ const messages = {
     "confirmShort": "Confirmar?",
     "confirmResetHint": "Toque novamente para iniciar um novo jogo",
     "confirmClearHint": "Toque novamente para limpar todas as marcas",
-    "confirmNewCardHint": "Toque novamente para gerar uma nova cartela"
+    "confirmNewCardHint": "Toque novamente para gerar uma nova cartela",
+    "shareApp": "Compartilhar este app"
   },
   "fr": {
     "name": "Français",
@@ -607,7 +614,8 @@ const messages = {
     "confirmShort": "Sûr ?",
     "confirmResetHint": "Appuyez encore pour lancer une nouvelle partie",
     "confirmClearHint": "Appuyez encore pour effacer tous les tampons",
-    "confirmNewCardHint": "Appuyez encore pour changer de grille"
+    "confirmNewCardHint": "Appuyez encore pour changer de grille",
+    "shareApp": "Partager cette app"
   },
   "de": {
     "name": "Deutsch",
@@ -683,7 +691,8 @@ const messages = {
     "confirmShort": "Sicher?",
     "confirmResetHint": "Erneut tippen für ein neues Spiel",
     "confirmClearHint": "Erneut tippen, um alle Stempel zu löschen",
-    "confirmNewCardHint": "Erneut tippen für eine neue Karte"
+    "confirmNewCardHint": "Erneut tippen für eine neue Karte",
+    "shareApp": "Diese App teilen"
   },
   "it": {
     "name": "Italiano",
@@ -759,7 +768,8 @@ const messages = {
     "confirmShort": "Sicuro?",
     "confirmResetHint": "Tocca ancora per iniziare una nuova partita",
     "confirmClearHint": "Tocca ancora per cancellare tutti i timbri",
-    "confirmNewCardHint": "Tocca ancora per creare una nuova cartella"
+    "confirmNewCardHint": "Tocca ancora per creare una nuova cartella",
+    "shareApp": "Condividi questa app"
   },
   "ru": {
     "name": "Русский",
@@ -835,7 +845,8 @@ const messages = {
     "confirmShort": "Точно?",
     "confirmResetHint": "Нажмите ещё раз, чтобы начать заново",
     "confirmClearHint": "Нажмите ещё раз, чтобы стереть все отметки",
-    "confirmNewCardHint": "Нажмите ещё раз, чтобы заменить карточку"
+    "confirmNewCardHint": "Нажмите ещё раз, чтобы заменить карточку",
+    "shareApp": "Поделиться приложением"
   },
   "tr": {
     "name": "Türkçe",
@@ -911,7 +922,8 @@ const messages = {
     "confirmShort": "Emin mi?",
     "confirmResetHint": "Yeni oyun başlatmak için tekrar dokunun",
     "confirmClearHint": "Tüm damgaları silmek için tekrar dokunun",
-    "confirmNewCardHint": "Yeni kart oluşturmak için tekrar dokunun"
+    "confirmNewCardHint": "Yeni kart oluşturmak için tekrar dokunun",
+    "shareApp": "Bu uygulamayı paylaş"
   },
   "ar": {
     "name": "العربية",
@@ -987,7 +999,8 @@ const messages = {
     "confirmShort": "تأكيد؟",
     "confirmResetHint": "اضغط مرة أخرى لبدء لعبة جديدة",
     "confirmClearHint": "اضغط مرة أخرى لمسح جميع الأختام",
-    "confirmNewCardHint": "اضغط مرة أخرى لاستبدال البطاقة"
+    "confirmNewCardHint": "اضغط مرة أخرى لاستبدال البطاقة",
+    "shareApp": "شارك هذا التطبيق"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1063,7 +1076,8 @@ const messages = {
     "confirmShort": "पक्का?",
     "confirmResetHint": "नया खेल शुरू करने के लिए फिर टैप करें",
     "confirmClearHint": "सभी मुहरें हटाने के लिए फिर टैप करें",
-    "confirmNewCardHint": "नया कार्ड बनाने के लिए फिर टैप करें"
+    "confirmNewCardHint": "नया कार्ड बनाने के लिए फिर टैप करें",
+    "shareApp": "यह ऐप शेयर करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -1139,7 +1153,8 @@ const messages = {
     "confirmShort": "নিশ্চিত?",
     "confirmResetHint": "নতুন খেলা শুরু করতে আবার ট্যাপ করুন",
     "confirmClearHint": "সব সিল মুছতে আবার ট্যাপ করুন",
-    "confirmNewCardHint": "নতুন কার্ড নিতে আবার ট্যাপ করুন"
+    "confirmNewCardHint": "নতুন কার্ড নিতে আবার ট্যাপ করুন",
+    "shareApp": "এই অ্যাপটি শেয়ার করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1215,7 +1230,8 @@ const messages = {
     "confirmShort": "Yakin?",
     "confirmResetHint": "Ketuk lagi untuk memulai permainan baru",
     "confirmClearHint": "Ketuk lagi untuk menghapus semua cap",
-    "confirmNewCardHint": "Ketuk lagi untuk mengganti dengan kartu baru"
+    "confirmNewCardHint": "Ketuk lagi untuk mengganti dengan kartu baru",
+    "shareApp": "Bagikan aplikasi ini"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1291,7 +1307,8 @@ const messages = {
     "confirmShort": "Chắc?",
     "confirmResetHint": "Chạm lần nữa để bắt đầu ván mới",
     "confirmClearHint": "Chạm lần nữa để xóa tất cả dấu",
-    "confirmNewCardHint": "Chạm lần nữa để đổi thẻ mới"
+    "confirmNewCardHint": "Chạm lần nữa để đổi thẻ mới",
+    "shareApp": "Chia sẻ ứng dụng này"
   },
   "th": {
     "name": "ไทย",
@@ -1367,7 +1384,8 @@ const messages = {
     "confirmShort": "แน่ใจ?",
     "confirmResetHint": "แตะอีกครั้งเพื่อเริ่มเกมใหม่",
     "confirmClearHint": "แตะอีกครั้งเพื่อล้างตราทั้งหมด",
-    "confirmNewCardHint": "แตะอีกครั้งเพื่อเปลี่ยนเป็นการ์ดใหม่"
+    "confirmNewCardHint": "แตะอีกครั้งเพื่อเปลี่ยนเป็นการ์ดใหม่",
+    "shareApp": "แชร์แอปนี้"
   }
 };
 
